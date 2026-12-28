@@ -11,8 +11,12 @@ const ultimoDia=(hist,d)=>hist.filter(s=>s.d===d).at(-1)?.f??null;
 const minutos=(s,ahora)=>Math.max(1,Math.round(((s.tu??ahora)-s.t0-(s.parado||0))/6e4));
 // ¿Apuntar la serie `id` pone en marcha el descanso? Solo si cierra su vuelta y en otra queda algo por hacer.
 const abreDescanso=(vueltas,id,log)=>{const v=vueltas.findIndex(g=>g.some(q=>q.id===id));return vueltas[v].every(q=>log[q.id])&&vueltas.some((g,i)=>i!==v&&g.some(q=>!log[q.id]))};
-// El bloque al que se pasa al acabar `b`: el siguiente sin hacer o, si no queda, el primero que se dejó atrás. Nada si lo que toca es el cardio, que empieza andando.
-const trasBloque=(P,b,hecho)=>{const i=P.findIndex(p=>p.b===b),falta=p=>p.k!=='prep'&&p.k!=='fin'&&hecho(p)<1,q=P.slice(i+1).find(falta)||P.slice(0,i).find(falta);return q?.vueltas?q:null};
+// El bloque al que se pasa al acabar `b`: el siguiente sin hacer; si no queda, el primero que se dejó atrás, y si no, el final
+const siguienteBloque=(P,b,hecho)=>{const i=P.findIndex(p=>p.b===b),falta=p=>p.k!=='prep'&&p.k!=='fin'&&hecho(p)<1;return P.slice(i+1).find(falta)||P.slice(0,i).find(falta)||P.at(-1)};
+// El mismo, si antes hay que descansar: nada si lo que toca es el cardio, que empieza andando, o terminar
+const trasBloque=(P,b,hecho)=>{const q=siguienteBloque(P,b,hecho);return q.vueltas?q:null};
+// Lo que se espera (ms) sin tocar nada antes de pasar solo: `t`, cuándo acabó el bloque; `tocado`, el último toque; `faltaRir`, queda por decir cuántas más salían
+const esperaAvance=(t,tocado,faltaRir)=>faltaRir?8e3:tocado>t?3e3:1e3;
 // Lo que descansa un bloque; las escaleras, 90 s
 const descansoDe=B=>B.rest||[90,90];
 // El descanso que abre apuntar la serie `id` del bloque `p`: entre vueltas o, con `sig`, al acabar el bloque y antes del siguiente.
@@ -68,4 +72,4 @@ function leeCopia(t){let n;try{n=JSON.parse(t)}catch{return null}
   if(!ids.every(k=>x(k)&&serie(s.log[k]))||!Object.keys(s.cambio).every(k=>x(k)?.alt?.[s.cambio[k]]?.e)||!Object.keys(s.fuera).every(k=>x(k)&&Array.isArray(s.fuera[k])&&s.fuera[k].every(v=>ent(v,0,9))))return null;
   ses={d:s.d,corta:!!s.corta,orden:s.orden,cambio:s.cambio,fuera:s.fuera,log:Object.fromEntries(ids.map(k=>[k,limpia(s.log[k])])),prep:[0,1,2,3].filter(i=>Array.isArray(s.prep)&&s.prep.includes(i)),vuelta:{},esc:{},hombro:!!s.hombro,t0:s.t0,...Object.fromEntries(['tu','tp','parado'].filter(k=>Number.isFinite(s[k])).map(k=>[k,s[k]])),pag:0,desc:null,cardio:s.cardio||null,pausa:true}}
  return{hist,kg:n.kg,ses}}
-if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,ocupado,pestana,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,trasBloque,descansoDe,descansoTras,leeCopia};
+if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,ocupado,pestana,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,siguienteBloque,trasBloque,esperaAvance,descansoDe,descansoTras,leeCopia};
