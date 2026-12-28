@@ -138,9 +138,9 @@ function marcas(){const s=D.ses,P=paginas(s),i=Math.min(s.pag,P.length-1),p=P[i]
 // Una sesión sin tocar en 3 horas se da por parada: al volver sale la elección de rutina, con ella a medias
 let versionNueva=false;const REPOSO=3*3600e3;
 const reposa=()=>{const s=D.ses;if(!s||s.pausa)return false;const u=Math.max(s.tu??s.t0,s.car?.visto||0);if(Date.now()-u<REPOSO)return false;s.pausa=true;s.tp=u;if(s.car&&!s.car.pausa)s.car.pausa=Math.max(u,s.car.t0);duerme();guarda();return true};
-// La versión nueva se carga también con un entreno abierto (todo está guardado), pero nunca en un descanso, con un reloj en marcha o justo al tocar.
+// La versión nueva se carga también con un entreno abierto (todo está guardado), pero nunca en un descanso, con un reloj en marcha o justo al tocar o al sonar el aviso.
 let tocado=0;addEventListener('pointerdown',()=>tocado=Date.now(),true);
-const recarga=()=>{if(versionNueva&&!fallo&&$('#hoja').hidden&&!ocupado(D.ses,otro,Date.now()-tocado)){versionNueva=false;location.reload()}};
+const recarga=()=>{if(versionNueva&&!fallo&&(D.ses||!corta)&&$('#hoja').hidden&&!ocupado(D.ses,otro,Date.now()-tocado)){versionNueva=false;location.reload()}};
 const pinta=()=>{if(!D.ses||D.ses.pausa){inicio();recarga()}else entreno()};
 
 // ---- relojes
@@ -163,7 +163,7 @@ const cierraCardio=()=>{const s=D.ses,p=paginas(s).find(q=>q.k==='int'||q.k==='c
 // Un descanso que se corta porque empieza otra cosa deja su bloque en la vuelta siguiente
 const cortaDescanso=()=>{const s=D.ses,d=s.desc;if(!d)return;s.desc=null;s.vuelta[d.b]=d.v;repinta(d.b)};
 const deBloque=(id,b)=>id.split('-')[0]===String(b);
-const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b)};
+const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;tocado=Date.now();if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b)};
 
 // ---- figuras: en cada fotograma se dibujan solo las que se ven
 let vista3d=null;const puede=(()=>{try{return Motor.arranca()}catch(e){console.error(e);return false}})();

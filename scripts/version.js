@@ -1,5 +1,5 @@
 // Versiones que no se cargaban solas con un entreno abierto: al llegar esta, se recarga su página desde aquí.
-const SIN_RECARGA=['rutina-gym-1632dc2fee5d','rutina-gym-4b4b62d0017f'];
+const SIN_RECARGA=['rutina-gym-e476c71b5418','rutina-gym-1632dc2fee5d','rutina-gym-4b4b62d0017f'];
 // Escribe sw.js con la lista de archivos y una huella de su contenido: si algo cambia, el móvil lo descarga entero.
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),R=path.join(__dirname,'..');
 const lista=()=>['index.html','estilos.css','app.js','datos.js','sesion.js','modelo.js','cuerpo.js','motor.js','movimientos.js','rutina.txt','app.webmanifest',...fs.readdirSync(R).filter(f=>/^icono-.*png$/.test(f)),...fs.readdirSync(R+'/fuentes').filter(f=>/woff2$/.test(f)).map(f=>'fuentes/'+f)];
