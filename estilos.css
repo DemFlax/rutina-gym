@@ -19,15 +19,18 @@ h1,h2,.n{font-family:BC,Impact,sans-serif;font-weight:700;margin:0;line-height:1
 .go{background:var(--hot);color:#17181c;font-size:19px;height:54px;width:100%}.ln{border:2px solid var(--line)}
 .up{background:var(--hot);color:#17181c;border-radius:8px;padding:2px 8px;font-weight:600;font-size:14px;white-space:nowrap}a{color:inherit}
 
-/* entreno: barra de hitos, carril que se desliza y pie con lo que toca */
+/* entreno: barra con las pestañas de los bloques, carril que se desliza y pie con lo que toca */
 #app.en{grid-template-rows:auto minmax(0,1fr) auto;background:var(--c);min-height:520px}
-.en .top{color:#fff;padding:calc(var(--alto) + 2px) 4px 0}.en .bk{font-size:18px}
-.bars{flex:1;display:flex}.bars button{flex:1;padding:0 2px;min-width:0;display:grid;place-items:center;border-radius:6px}
-.bars i{width:100%;height:6px;border-radius:4px;background:#ffffff3d;overflow:hidden;transition:height .2s}.bars b{display:block;height:100%;background:#fff;border-radius:4px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.bars .cu i{height:12px;border-radius:6px;box-shadow:0 0 0 2px #fff}.bars .ok b{background:var(--hot)}
+.en .top{color:#fff;display:grid;grid-template-columns:auto 1fr;padding:calc(var(--alto) + 2px) 0 6px}
+.tb{white-space:nowrap;display:flex;align-items:center;gap:8px;margin:0 4px;padding:0 10px;border:4px solid #0000;border-radius:18px;background:#0003 padding-box}.tb>span:not(.pts){font-size:24px;line-height:1;margin-top:-4px}
+.tb+.tb{justify-self:end}.pts{display:flex;gap:clamp(2px,1vw,4px)}.pts i{flex:none;width:9px;height:9px;border-radius:50%;background:#ffffff59}.pts .cu{background:#fff}.pts .ok{background:var(--hot)}.pts .cu.ok{box-shadow:0 0 0 2px #fff}
+.pes{position:relative;grid-column:1/-1;display:flex;gap:6px;padding:2px 28px 0 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#0000,#000 12px calc(100% - 28px),#0000);mask:linear-gradient(90deg,#0000,#000 12px calc(100% - 28px),#0000)}.pes::-webkit-scrollbar{display:none}
+.pes button{position:relative;flex:none;height:48px;padding:0 12px;display:flex;align-items:center;gap:7px;overflow:hidden;background:#0003;white-space:nowrap;text-align:left}
+.pes b{display:block;font:700 20px/1 BC,Impact,sans-serif}.pes small{display:block;font:600 13.5px/1 B,system-ui;margin-top:2px}.pes small:empty{display:none}
+.pes i{display:none;order:1;width:20px;height:20px;border-radius:50%;background:var(--hot);color:#17181c;font:600 13px/20px B,system-ui;text-align:center}.pes .ok i{display:block}
+.pes u{position:absolute;left:0;bottom:0;height:4px;background:var(--hot);transition:width .5s cubic-bezier(.2,.8,.2,1)}.pes .cu{background:#fff;color:var(--deep)}.pes .ok u{display:none}
 .rail{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline:0}.rail::-webkit-scrollbar{display:none}
 .pg1{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;background:var(--bg)}
-.hb{background:var(--c);color:#fff;display:flex;justify-content:space-between;align-items:baseline;padding:2px 16px 4px;font-size:15px;font-weight:600}.hb h3{margin:0;font-size:22px}
 .ej{flex:1 1 0;display:flex;flex-direction:column;min-height:0}
 .es{position:relative;flex:1 1 0;min-height:0;color:#fff;overflow:hidden;cursor:pointer;background:radial-gradient(120% 90% at 70% 100%,color-mix(in srgb,var(--c) 78%,#fff),var(--c) 60%,var(--deep))}
 .es canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -100,3 +103,4 @@ textarea{width:100%;height:90px;font:16px monospace;border:2px solid var(--line)
 @media(max-height:690px){.bar{height:54px;margin:2px 0 6px}.di{border-radius:14px}.dt{gap:2px}.dt strong{font-size:18px}.dt em{padding:4px 7px}h1{font-size:30px}.tx1{padding-top:4px}.tx1 h2{font-size:20px}.tx1 p{font-size:12.5px;line-height:1.2;margin-top:2px}.ch button{height:46px}.rr{height:46px}.ct{padding:4px 12px 6px;gap:4px}.kg .ln,.kg .v{height:42px;min-height:42px}.solo .tx1 p{font-size:14.5px}.pr .t{min-height:80px}.lad,.lad .no{height:50px}.lad button{max-height:50px}}
 @media(prefers-reduced-motion:no-preference){.cae{animation:cae .7s cubic-bezier(.3,1.4,.5,1) both}@keyframes cae{from{transform:translateX(160px);opacity:0}}}
 /* borrar la serie que se corrige */.bo{min-height:44px;margin:-13px 0;padding:0;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media(max-height:620px){.en .top{padding-bottom:3px}.pes{padding-top:0}.pes button{height:44px}.tx1 h2{font-size:18px}}
