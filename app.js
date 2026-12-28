@@ -87,10 +87,11 @@ const cuanto=d=>`${d.lo<d.hi?d.lo+'–':''}${d.hi} s`;
 function descanso(p){const s=D.ses,d=s.desc,conRir=p.B.k==='ss'||p.B.k==='arm',h=d.h??d.v-1,H=(p.vueltas[h]||[]).filter(q=>s.log[q.id]);
  return`<section class="de"><div class="rl"><span>Descanso de ${cuanto(d)}</span><b class="n cT" role="timer"></b><span class="cX"></span><div class="lin"><u class="cB"></u>${d.lo<d.hi?`<i style="left:${100*d.lo/d.hi}%"></i>`:''}</div></div>
  <div class="dn">${H.map(q=>{const l=s.log[q.id];return`<div class="dr"><div class="row"><span><b>${EX[l.e].sh}</b> ${l.reps} ${q.x.u||'reps'}${l.kg?` × ${es(l.kg)} kg`:''}</span><button data-a="corrige" data-i="${q.id}">Corregir</button></div>${conRir?`<div class="rr"><span class="s">¿Cuántas más te salían?</span>${botonesRir(q.id,l)}</div>`:''}</div>`}).join('')}</div></section>`}
+const nombreCorto=q=>q.k==='fin'?'terminar':min1(pestana(q.B));
 // Lo que pone en marcha el descanso, dicho antes de tocar nada
 function guia(p){const v=p.vueltas[vuelta(p)],a=activo(p);if(!a)return'<span class="es1">Vuelta hecha</span>';const s=D.ses,x=EX[a.x.e].sh.toLowerCase(),faltan=v.filter(q=>!s.log[q.id]),abre=descansoTras(paginas(s),p,a.id,Object.assign(Object.fromEntries(v.map(q=>[q.id,1])),s.log),hecho),t=abre&&cuanto(abre);
  const r=a.x.r,uno=p.k==='lad'?`Toca un peldaño al hacerlo`:r[0]===r[1]||a.x.u?`Al acabar, toca <b>Serie ${a.s+1} hecha</b>`:faltan.length<v.length?`Sin parar, ahora <b>${x}</b>`:`Toca tus reps de <b>${x}</b>`;
- const dos=p.k==='lad'?`15 s entre peldaños${t?` y ${t} al acabar`:''}`:faltan.length>1?(t?`El descanso de ${t} va tras los dos`:'Última vuelta, sin descanso en medio'):t?`Al tocarlo, descanso de ${t}`:p.vueltas.length>1?'Es la última: después, otro bloque':'';
+ const dos=p.k==='lad'?`15 s entre peldaños${t?` y ${t} al acabar`:''}`:faltan.length>1?(t?`El descanso de ${t} va tras los dos`:'Última vuelta, sin descanso en medio'):t?`Al tocarlo, descanso de ${t}`:p.vueltas.length>1?`Es la última: después, ${nombreCorto(siguienteBloque(paginas(s),p.b,hecho))}`:'';
  return`<span class="es1">${uno}<small>${dos}</small></span>`}
 
 function pagina(p){const s=D.ses;
@@ -115,7 +116,7 @@ function final(){const s=D.ses,n=Object.values(s.log),k=[...new Set(n.map(l=>l.e
  <section class="pf">${k.length?`<p><span class="up">Has subido peso</span> ${k.map(e=>EX[e].sh).join(', ')}</p>`:''}${faltan.length?`<div class="fa"><span class="s">Sin terminar</span>${faltan.map(([p,i])=>`<button data-a="pagina" data-v="${i}">${p.n}</button>`).join('')}</div>`:''}<p class="s">Próxima sesión: día ${sig}, con al menos un día sin pesas en medio.</p><button class="go day" data-a="guarda">Guardar y cerrar</button></section>`}
 
 // ---- pintar: la barra con una pestaña por bloque y el carril con todas las páginas; después solo cambia lo que toca
-function entreno(){const s=D.ses,P=paginas(s);s.pag=Math.min(s.pag,P.length-1);app.className='en d'+DAYS[s.d].l;
+function entreno(){avance=null;const s=D.ses,P=paginas(s);s.pag=Math.min(s.pag,P.length-1);app.className='en d'+DAYS[s.d].l;
  app.innerHTML=`<nav class="top"><button class="tb" data-a="sal"><span aria-hidden="true">‹</span> Inicio</button><button class="tb" data-a="lista"><span class="pts">${P.map(p=>p.k==='fin'?'':'<i></i>').join('')}</span>Ver todo</button><div class="pes">${P.map((p,i)=>`<button data-a="pagina" data-v="${i}"><i role="img" aria-label="Hecho">✓</i><span><b>${p.B?pestana(p.B):p.n}</b><small></small></span><u></u></button>`).join('')}</div></nav>
  <div class="rail" tabindex="-1">${P.map(p=>`<section class="pg1 k-${p.k}" data-b="${p.b}" aria-label="${p.n}">${pagina(p)}</section>`).join('')}</div><footer class="dk"></footer>`;
  const r=$('.rail');r.scrollLeft=s.pag*r.clientWidth;r.addEventListener('scroll',alDeslizar,{passive:true});centrada=-1;marcas()}
@@ -140,7 +141,7 @@ function marcas(){const s=D.ses,P=paginas(s),i=Math.min(s.pag,P.length-1),p=P[i]
  else if(c)m=`<button class="ds" data-a="pagina" data-v="${P.findIndex(q=>q.k==='int'||q.k==='cont')}"><b id="cT" class="n"></b><span>Cardio en marcha. Volver</span></button>`;
  else if(p.k==='fin')m='<span class="es1">Desliza para volver a cualquier bloque</span>';
  else if(p.k==='prep'&&hecho(p)<1)m='<button class="go" data-a="prepHecha">Preparación hecha</button>';
- else if(hecho(p)>=1&&!s.car)m=`<button class="go" data-a="pagina" data-v="${i+1}">Siguiente: ${sig.k==='fin'?'terminar':min1(sig.n)}</button>`;
+ else if(hecho(p)>=1&&!s.car){const q=siguienteBloque(P,p.b,hecho);m=`<button class="go" data-a="pagina" data-v="${P.indexOf(q)}">Siguiente: ${q.k==='fin'?'terminar':min1(q.n)}</button>`}
  else if(p.vueltas)m=guia(p);
  else m=`<span class="es1">${s.car?'Puedes deslizar: el tiempo sigue':'Pulsa Empezar cuando estés en la máquina'}</span>`;
  $('.dk').innerHTML=`<button class="fl" data-a="pagina" data-v="${i-1}" ${i?'':'disabled'} aria-label="Bloque anterior">‹</button>${m}<button class="fl" data-a="pagina" data-v="${i+1}" ${sig?'':'disabled'} aria-label="Bloque siguiente">›</button>`;tic()}
@@ -149,7 +150,7 @@ let versionNueva=false;const REPOSO=3*3600e3;
 const reposa=()=>{const s=D.ses;if(!s||s.pausa)return false;const u=Math.max(s.tu??s.t0,s.car?.visto||0);if(Date.now()-u<REPOSO)return false;s.pausa=true;s.tp=u;if(s.car&&!s.car.pausa)s.car.pausa=Math.max(u,s.car.t0);duerme();guarda();return true};
 // La versión nueva se carga también con un entreno abierto (todo está guardado), pero nunca en un descanso, con un reloj en marcha o justo al tocar o al sonar el aviso.
 let tocado=0;addEventListener('pointerdown',()=>tocado=Date.now(),true);
-const recarga=()=>{if(versionNueva&&!fallo&&(D.ses||!corta)&&$('#hoja').hidden&&!ocupado(D.ses,otro,Date.now()-tocado)){versionNueva=false;location.reload()}};
+const recarga=()=>{if(versionNueva&&!fallo&&(D.ses||!corta)&&$('#hoja').hidden&&!ocupado(D.ses,otro||avance,Date.now()-tocado)){versionNueva=false;location.reload()}};
 const pinta=()=>{if(!D.ses||D.ses.pausa){inicio();recarga()}else entreno()};
 
 // ---- relojes
@@ -159,11 +160,11 @@ function tic(){const s=D.ses;if(!s||s.pausa)return;if(reposa()){cierra();return 
  for(const id in s.esc){const L=s.esc[id];if(!L.fin)continue;const l=Math.ceil((L.fin-Date.now())/1000);if(l<=0){L.fin=0;guarda();repinta(id.split('-')[0])}else{const x=$(`[data-pel="${id}"]`);if(x)x.textContent=l+' s'}}
  if(s.car&&!s.car.pausa&&!(Date.now()-s.car.visto<1e4)){s.car.visto=Date.now();guarda()}
  if(s.car){const P=paginas(s),p=P.find(q=>q.k==='int'||q.k==='cont'),{T,t,a,i}=donde(p);
-  if(i>=T.length){cierraCardio();guarda();return repinta(p.b)}
+  if(i>=T.length){cierraCardio();guarda();repinta(p.b);return avanza(p.b)}
   if(i!==tramo)return repinta(p.b);const cT=$('#cT');if(cT)cT.textContent=mmss(p.k==='cont'?Math.floor(t):Math.ceil(a+T[i][0]-t));
   const r=$('#reloj');if(!r)return;if(p.k==='cont'){r.textContent=mmss(Math.floor(t));$('#ya').innerHTML=t>=p.B.ok?'<span class="up">Ya vale, hasta 20 min</span>':t>=p.B.min?'Mínimo de día malo cumplido':'Objetivo: 15–20 min'}else{r.textContent=mmss(Math.ceil(a+T[i][0]-t));$('#ya').textContent=`Quedan ${Math.ceil((T.reduce((x,y)=>x+y[0],0)-t)/60)} min`}
   $$('.tl b')[i].style.width=(t-a)/T[i][0]*100+'%'}}
-setInterval(()=>{tic();recarga()},250);
+setInterval(()=>{tic();sigueSolo();recarga()},250);
 // Aviso sonoro del descanso. iOS solo deja sonar tras un toque; `ambient`: se mezcla con la música en vez de cortarla.
 let audio=null;const prepara=()=>{try{if(navigator.audioSession)navigator.audioSession.type='ambient';audio||=new AudioContext;if(audio.state!=='running')audio.resume().catch(()=>{})}catch{}};
 const pita=n=>{if(audio?.state!=='running')return;for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.28;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.22)}};
@@ -172,9 +173,14 @@ const cierraCardio=()=>{const s=D.ses,p=paginas(s).find(q=>q.k==='int'||q.k==='c
 // Un descanso que se corta porque empieza otra cosa deja su bloque en la vuelta siguiente
 const cortaDescanso=()=>{const s=D.ses,d=s.desc;if(!d)return;s.desc=null;s.vuelta[d.b]=d.v;repinta(d.b)};
 const deBloque=(id,b)=>id.split('-')[0]===String(b);
-// Al acabar el que va entre bloques se pasa al siguiente, salvo que ya estés en otro o con una hoja abierta
+// Un bloque recién acabado sin descanso detrás pasa solo al siguiente. Se espera con una hoja abierta y se olvida si cambias de bloque, corriges o borras.
+let avance=null;const avanza=b=>{if(pag().b===b)avance={b,t:Date.now()}};
+const faltaRir=p=>(p.B.k==='ss'||p.B.k==='arm')&&p.vueltas[vuelta(p)].some(q=>D.ses.log[q.id]?.rir==null);
+function sigueSolo(){if(!avance)return;const s=D.ses,p=s&&!s.pausa&&pag();if(!p||p.b!==avance.b||hecho(p)<1||otro)return avance=null;
+ if(!$('#hoja').hidden||Date.now()-Math.max(avance.t,tocado)<esperaAvance(avance.t,tocado,faltaRir(p)))return;const P=paginas(s);avance=null;irA(P.indexOf(siguienteBloque(P,p.b,hecho)))}
+// Al acabar el que va entre bloques se pasa al siguiente, salvo que ya estés en otro; con una hoja abierta, al cerrarla
 const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;tocado=Date.now();if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b);
- if(!d.sig||pag().b!==d.b||!$('#hoja').hidden)return;const P=paginas(s),q=trasBloque(P,d.b,hecho),i=P.indexOf(q),tarde=Date.now()-d.fin>3e3;if(!q)return;
+ if(!d.sig||pag().b!==d.b)return;if(!$('#hoja').hidden)return avanza(d.b);const P=paginas(s),q=trasBloque(P,d.b,hecho),i=P.indexOf(q),tarde=Date.now()-d.fin>3e3;if(!q)return;
  // acabó con la app cerrada: se abre ya en el siguiente, sin deslizar
  if(tarde){s.pag=i;guarda()}irA(i,!tarde);marcas()};
 // Empezar otro bloque termina el descanso que había antes de él
@@ -201,7 +207,7 @@ const pideKg=(e,luego)=>{pend=luego||null;hoja('¿Cuánto peso?',`<p class="s">$
 const busca=id=>{for(const p of paginas(D.ses))for(const g of p.vueltas||[])for(const q of g)if(q.id===id)return{p,q}};
 // Apunta una serie. Si con ella se cierra la vuelta, arranca el descanso.
 const apunta=(id,r)=>{const s=D.ses,{p,q}=busca(id),e=q.x.e,nueva=!s.log[id],v=p.vueltas.findIndex(g=>g.some(y=>y.id===id));s.log[id]=nueva?{e,s:q.s??0,kg:kgDe(e),reps:r,rir:null,...(q.k==='lad'?{esc:1}:{de:q.x.s})}:{...s.log[id],reps:r};otro=null;s.tu=Date.now();if(s.desc?.b===p.b)delete s.desc.ver;if(nueva)empiezaBloque(p.b);
- const d=nueva&&descansoTras(paginas(s),p,id,s.log,hecho);if(d){cortaDescanso();s.desc={b:p.b,h:v,v:d.sig?v:pendiente(s,p),...d,fin:Date.now()+d.hi*1000}}
+ const d=nueva&&descansoTras(paginas(s),p,id,s.log,hecho);if(d){cortaDescanso();s.desc={b:p.b,h:v,v:d.sig?v:pendiente(s,p),...d,fin:Date.now()+d.hi*1000}}else if(nueva&&hecho(p)>=1)avanza(p.b);
  if(!nueva&&s.desc?.b!==p.b&&hecho(p)<1)s.vuelta[p.b]=pendiente(s,p);
  guarda();repinta(p.b)};
 // Una escalera a medias cuenta con los peldaños que se hicieron
@@ -222,14 +228,14 @@ const act={
  cambiaDia(v){const h=D.ses.hombro;act.guarda();act.dia(v);if(h){D.ses.hombro=true;guarda();pinta()}},
  dia(v){cierra();D.ses=nuevaSesion(v);despierta();guarda();pinta()},
  pagina(v){irA(v)},
- prep(v){const s=D.ses;s.tu=Date.now();s.prep=s.prep.includes(v)?s.prep.filter(x=>x!==v):[...s.prep,v];guarda();const b=$$('.pr')[v],on=s.prep.includes(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);marcas()},
+ prep(v){const s=D.ses;s.tu=Date.now();s.prep=s.prep.includes(v)?s.prep.filter(x=>x!==v):[...s.prep,v];guarda();const b=$$('.pr')[v],on=s.prep.includes(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);marcas();if(hecho(pag())>=1)avanza(pag().b)},
  prepHecha(){D.ses.tu=Date.now();D.ses.prep=[0,1,2,3];guarda();$$('.pr').forEach(b=>{b.classList.add('on');b.setAttribute('aria-pressed',true)});marcas();irA(D.ses.pag+1)},
  kg(v,b){const e=b.dataset.e;if(D.kg[e]===undefined)return pideKg(e);const st=EX[e].w.startsWith('db')?1:2.5;const l=corrigiendo(e);ponPeso(e,Math.max(st,((l?l.kg:D.kg[e])||0)+v*st));guarda();repinta(pag().b)},
  pesos(_,b){pideKg(b.dataset.e)},ponKg(v,b){ponPeso(b.dataset.e,v||null);cierra();guarda();const f=pend;pend=null;f?f():repinta(pag().b)},
  reps(v,b){conPeso(b.dataset.i,v)},otro(_,b){const{q}=busca(b.dataset.i);hoja(q.x.u==='m'?'¿Cuántos metros?':'¿Cuántas repeticiones?',`<p class="s">${EX[q.x.e].n}, serie ${q.s+1}.</p><div class="gr">${Array.from({length:30},(_,i)=>(i+1)*(q.x.u==='m'?5:1)).map(n=>`<button data-a="repsHoja" data-i="${q.id}" data-v="${n}">${n}</button>`).join('')}</div>`)},
  repsHoja(v,b){cierra();conPeso(b.dataset.i,v)},
  borra(_,b){const s=D.ses,id=b.dataset.i,{p}=busca(id);delete s.log[id];delete s.esc[id];if(s.desc?.b===p.b)s.desc=null;s.vuelta[p.b]=p.vueltas.findIndex(g=>g.some(y=>y.id===id));otro=null;guarda();repinta(p.b)},
- rir(v,b){const l=D.ses.log[b.dataset.i];l.rir=l.rir===v?null:v;guarda();repinta(pag().b)},
+ rir(v,b){const l=D.ses.log[b.dataset.i];l.rir=l.rir===v?null:v;if(avance)avance.t=Date.now();guarda();repinta(pag().b)},
  // tocar una serie: si está hecha, la corrige; si no, salta a ella sin esperar
  serie(_,b){const s=D.ses,{p,q}=busca(b.dataset.i);s.vuelta[p.b]=q.s;if(s.desc?.b===p.b&&!s.desc.sig&&s.desc.v<=q.s)s.desc=null;otro=s.log[q.id]?(otro===q.id?null:q.id):null;guarda();repinta(p.b)},
  saltaDescanso(){finDescanso()},
@@ -242,7 +248,7 @@ const act={
  corre(){const s=D.ses,B=pag().B;s.tu=Date.now();s.car={t0:Date.now(),n:B.ron?rondasDe(s,B):0,pausa:0};s.cardio=null;cortaDescanso();guarda();repinta(pag().b)},
  pausa(){const c=D.ses.car;if(c.pausa){c.t0+=Date.now()-c.pausa;c.pausa=0}else c.pausa=Date.now();guarda();repinta(pag().b)},
  salta(){const s=D.ses,p=pag(),c=s.car;if(p.k==='cont')return act.acabaCardio();const{T,t,i}=donde(p);if(T[i]?.[2])c.saltadas=(c.saltadas||0)+1;let a=0;for(const x of T){a+=x[0];if(a>t+.05)break}c.t0-=(a-t)*1000;guarda();tic()},
- acabaCardio(){cierraCardio();guarda();repinta(pag().b)},
+ acabaCardio(){cierraCardio();guarda();repinta(pag().b);avanza(pag().b)},
  // la ficha: la figura en grande, que se gira con el dedo, y qué hacer si está ocupado o molesta
  ver(_,b){const s=D.ses,p=pag(),e=p.ej.find(q=>q.i===+b.dataset.ej),x=e.x,O=DAYS[s.d].b[p.b].x[x.i],k=p.b+'-'+x.i,ss=s.orden.slice(s.orden.indexOf(p.b)+1).some(q=>DAYS[s.d].b[q].k==='ss');
   hoja(EX[x.e].n,`<div class="g3">${figura(EX[x.e].g,EX[x.e].n)}<span>Gírala con el dedo</span></div><p>${x.cue}</p>${p.B.nota&&!(s.hombro&&p.B.nota===TERCERA)?`<p>${p.B.nota}</p>`:''}${O.alt?'<h3>Está ocupado</h3>':''}${(O.alt||[]).map((a,i)=>`${a.tarde?(ss?`<button class="op" data-a="tarde">${a.t}<br><b>Dejar esta superserie para después</b></button>`:`<p>${a.t} Ya es la última: espera o para este ejercicio.</p>`):`<button class="op" data-a="cambia" data-v="${i}" data-k="${k}">${a.t}<br><b>${x.cambiado?'Volver al ejercicio original':'Cambiarlo hoy'}</b></button>`}`).join('')}<h3>Me molesta</h3><div class="tx"><ul>${DOLOR.map(d=>`<li>${d}</li>`).join('')}</ul></div><button class="op" data-a="fuera" data-k="${k}"><b>Parar este ejercicio hoy</b></button>`,1);
@@ -254,7 +260,7 @@ const act={
   // el descanso sigue si aún queda otra vuelta u otro bloque, y arranca si parar este ejercicio cierra la vuelta que estaba en marcha
   const u=q?q.vueltas.length-1:0,sig=q&&!queda&&trasBloque(paginas(s),p.b,hecho)?{h:u,v:u,sig:1}:null;
   if(s.desc?.b===p.b){if(queda&&v>0){s.desc.v=v;s.desc.h=v-1;delete s.desc.ver}else if(sig){Object.assign(s.desc,sig);delete s.desc.ver}else s.desc=null}else if(sig&&faltaba&&algo){const[lo,hi]=descansoDe(p.B);cortaDescanso();s.desc={b:p.b,...sig,lo,hi,fin:Date.now()+hi*1000}}else if(queda&&algo&&v>antes&&q.desc){cortaDescanso();s.desc={b:p.b,h:v-1,v,...q.desc,fin:Date.now()+q.desc.hi*1000}}
-  cierra();guarda();if(q){s.vuelta[p.b]=v;guarda();repinta(p.b)}else entreno()},
+  cierra();guarda();if(q){s.vuelta[p.b]=v;guarda();repinta(p.b);if(faltaba&&!queda&&!s.desc)avanza(p.b)}else entreno()},
  vuelve(_,b){const s=D.ses,k=b.dataset.k,bl=parseInt(k);delete s.fuera[k];if(s.desc?.sig&&s.desc.b===bl)s.desc=null;const P=paginas(s),i=P.findIndex(q=>q.b===bl);s.vuelta[bl]=pendiente(s,P[i]);s.pag=i;cierra();guarda();entreno()},
  lista(){const P=paginas(D.ses);hoja('Día '+DAYS[D.ses.d].l,P.map((p,i)=>p.k==='fin'?'':`<button class="op bl ${hecho(p)>=1?'ok':''} ${i===D.ses.pag?'cu':''}" data-a="ir" data-v="${i}"><i>${hecho(p)>=1?'✓':''}</i><span><b>${p.n}</b>${p.vueltas?p.ej.map(e=>`<span>${EX[e.x.e].n}</span>`).join(''):''}</span><em>${p.vueltas?`${p.vueltas.flat().filter(q=>D.ses.log[q.id]).length}/${p.vueltas.flat().length}`:''}</em></button>`).join('')+Object.keys(D.ses.fuera).map(k=>{const[b,i]=k.split('-'),x=DAYS[D.ses.d].b[b].x[i],e=x.alt?.[D.ses.cambio[k]]?.e||x.e;return`<button class="op" data-a="vuelve" data-k="${k}">Parado hoy: ${EX[e].n}<br><b>Volver a hacerlo</b></button>`}).join('')+`<button class="op" data-a="ir" data-v="${P.length-1}"><b>Terminar la sesión</b></button><button class="op" data-a="sal">Salir al inicio sin perder nada</button>`,1)},
  ir(v){cierra();irA(v,false)},sal(){cierra();if(sinDatos(D.ses)&&!D.ses.prep.length){D.ses=null;duerme();guarda();return pinta()}const c=D.ses.car;if(c&&!c.pausa)c.pausa=Date.now();D.ses.pausa=true;D.ses.tp=Date.now();duerme();guarda();pinta()},
