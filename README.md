@@ -17,7 +17,7 @@ Entrena siempre desde el icono: Safari y la app instalada no comparten los datos
 - `rutina.txt`: el texto original de la rutina. Es la fuente: se muestra tal cual en «Ver la rutina».
 - `datos.js`: la misma rutina en datos. `test/comprobar.js` falla si un texto o una dosis no coincide con `rutina.txt`.
 - `sesion.js`: reglas (rotación, series, rondas, cuándo subir peso), sin pantalla.
-- `app.js`, `estilos.css`: la pantalla. Cada bloque es una página que se desliza; los dos ejercicios de una superserie van en la misma.
+- `app.js`, `estilos.css`: la pantalla. Cada bloque es una página que se desliza y una pestaña con su nombre en la barra de arriba; los dos ejercicios de una superserie van en la misma.
 - `movimientos.js`: los 26 movimientos, como posición del cuerpo en cada instante, con su material (banco, polea, cinta) y su cámara.
 - `cuerpo.js`: esqueleto; coloca brazos y piernas para que manos y pies lleguen a donde toca. `motor.js`: dibujo en 3D (WebGL2). En la figura, el amarillo es solo del músculo que trabaja (lo comprueba un test).
 - `modelo.js`: generado por `scripts/modelo.mjs` (cuerpo, huesos y músculos). La cabecera de ese programa dice cómo rehacerlo.
