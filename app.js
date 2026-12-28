@@ -128,10 +128,11 @@ const irA=(i,suave=true)=>{const r=$('.rail'),n=r.children.length;i=Math.max(0,M
 const recoloca=()=>{const r=$('.rail');if(r){r.scrollTop=D.ses.pag*r.clientHeight;centrada=-1;centra(D.ses.pag)}};
 // Al abrir con un entreno a medias, la letra llega después de pintar y cambia el ancho de las pestañas
 addEventListener('resize',recoloca);document.fonts.addEventListener('loadingdone',recoloca);
-// El pulgar suele empezar en el pie, fuera del carril: ahí el gesto también cambia de bloque. No si la pantalla no cabe y se está desplazando entera (móvil tumbado).
-let dedo=null;app.addEventListener('touchstart',e=>{const t=e.touches[0];dedo=e.touches.length===1&&e.target.closest('.en .dk')&&document.documentElement.scrollHeight<=innerHeight?[t.clientX,t.clientY]:null},{passive:true});
+// El pulgar suele empezar en el pie, fuera del carril: ahí el gesto también cambia de bloque. Con menos de 520 px de alto (móvil tumbado) no: la pantalla no cabe y se desplaza entera.
+// Se escucha en lo que se tocó, porque el pie puede repintarse con el dedo encima; y sin preventDefault el gesto podría pulsar además el botón.
+let dedo=null;app.addEventListener('touchstart',e=>{const t=e.touches[0];dedo=null;if(e.touches.length>1||innerHeight<520||!e.target.closest('.en .dk'))return;dedo=[t.clientX,t.clientY];e.target.addEventListener('touchend',sueltaPie,{once:true})},{passive:true});
+function sueltaPie(e){if(!dedo||!$('.rail'))return;const t=e.changedTouches[0],n=gesto(t.clientX-dedo[0],t.clientY-dedo[1]);dedo=null;if(n){e.preventDefault();irA(D.ses.pag+n)}}
 app.addEventListener('touchcancel',()=>dedo=null);
-app.addEventListener('touchend',e=>{if(!dedo)return;const t=e.changedTouches[0],n=gesto(t.clientX-dedo[0],t.clientY-dedo[1]);dedo=null;if(n)irA(D.ses.pag+n)});
 // Repinta una página entera, o solo los mandos si los ejercicios son los mismos (así la figura no parpadea)
 function repinta(b){const el=$(`.pg1[data-b="${b}"]`),p=paginas(D.ses).find(q=>String(q.b)===String(b));if(!el||!p)return;
  const c=[...el.querySelectorAll('.ej[data-ej]')];if(p.vueltas&&!enDescanso(p)&&c.length===p.ej.length&&p.ej.every((e,i)=>c[i].querySelector('canvas').dataset.g===EX[e.x.e].g)){p.ej.forEach((e,i)=>{c[i].querySelector('.ct').innerHTML=mandos(p,e);c[i].querySelector('.sr').innerHTML=series(p,e)})}else el.innerHTML=pagina(p);marcas()}
