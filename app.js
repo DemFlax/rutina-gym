@@ -32,7 +32,7 @@ if(D.ses&&'lat3'in D.ses){const s=D.ses,d=s.desc,P=paginas(s),v=d&&P.find(p=>p.b
 const barra=(hechos,nuevo)=>{const c=['A','B','C'];let o='<svg class="bar" viewBox="0 0 360 230" role="img" aria-label="'+hechos.length+' de 3 sesiones esta semana"><rect x="0" y="107" width="96" height="16" fill="#8d919c"/><rect x="92" y="96" width="16" height="38" rx="4" fill="#c3c7d1"/><rect x="108" y="103" width="236" height="24" rx="5" fill="#c3c7d1"/>';
  for(let i=0;i<3;i++){const x=116+i*62,d=hechos[i],cl=d===undefined?'':c[d];o+=cl?`<g class="${nuevo&&i===hechos.length-1?'cae':''}"><rect x="${x}" y="14" width="54" height="202" rx="10" fill="var(--${cl})"/><rect x="${x+42}" y="14" width="12" height="202" rx="6" fill="#0003"/><text x="${x+24}" y="132" text-anchor="middle" font-family="BC,Impact" font-weight="700" font-size="50" fill="#fff">${cl}</text></g>`:`<rect x="${x+2}" y="16" width="50" height="198" rx="10" fill="#ffffff0d" stroke="#ffffff70" stroke-width="2.5" stroke-dasharray="7 7"/>`}
  return o+'</svg>'};
-const sem=()=>{const w=lunes(hoy());return D.hist.filter(s=>lunes(s.f)===w).slice(-3).map(s=>s.d)};
+const sem=(f=hoy())=>{const w=lunes(f);return D.hist.filter(s=>lunes(s.f)===w).slice(-3).map(s=>s.d)};
 const nSeries=n=>n===1?'1 serie':n+' series',sinDatos=s=>!Object.keys(s.log).length&&!s.cardio&&!s.car&&!Object.values(s.esc).some(L=>L.n),GESTO=['inclinado','curl','remo'];
 
 // La primera pantalla: elegir rutina. La que toca por rotación (o la que está a medias) sale destacada; un toque y empieza.
@@ -117,15 +117,16 @@ const disco=(l,cifra,lema)=>`<svg class="dg" viewBox="-104 -104 208 208" role="i
  <g class="dl" fill="#fff" text-anchor="middle"><text><textPath href="#arcA" startOffset="50%">${lema}</textPath></text><text><textPath href="#arcB" startOffset="50%">DÍA ${l}</textPath></text></g><text class="n" y="1" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${cifra.length>5?40:cifra.length>3?48:62}">${cifra}</text></svg>`;
 // Magnesio que salta al caer el disco: nubes, motas y alguna chispa, a los dos lados y a ras de suelo
 const POLVO=Array.from({length:44},(_,i)=>{const nube=i<10,g=(nube?2+i*13%24:4+i*29%68)*Math.PI/180,r=nube?60+i*47%100:80+i*53%120;return{x:(i%2?1:-1)*Math.cos(g)*r,y:-Math.sin(g)*r,t:nube?34+i*11%26:3+i%4,c:nube?'nu':i%4?'':'ch'}});
-function final(){const s=D.ses,log=Object.values(s.log),P=paginas(s),faltan=P.map((p,i)=>[p,i]).filter(([p])=>p.k!=='fin'&&hecho(p)<1),todo=!faltan.length,h2=[...sem(),s.d].slice(-3),w=h2.length,n=D.hist.length+1,H=hito(n),meta=Math.max(3,H.meta),desde=meta>10?H.antes:0,M=mejoras(D.hist,log),mas=recordKilos(D.hist,s),kg=kilos(log),min=minutos(s,Date.now()),l=DAYS[s.d].l;
+// Se celebra con todo hecho; la preparación sin marcar no cuenta en contra. La semana es la del día en que se empezó, que es con el que se guarda
+function final(){const s=D.ses,log=Object.values(s.log),P=paginas(s),falta=p=>hecho(p)<1||(p.k==='int'||p.k==='cont')&&s.cardio==='a medias',faltan=P.map((p,i)=>[p,i]).filter(([p])=>p.k!=='fin'&&falta(p)),todo=(log.length>0||!!s.cardio)&&faltan.every(([p])=>p.k==='prep'),semana=[...sem(fecha(new Date(s.t0))),s.d],h2=semana.slice(-3),w=h2.length,n=D.hist.length+1,H=hito(n),meta=Math.max(3,H.meta),desde=meta>10?H.antes:0,M=mejoras(D.hist,log),mas=recordKilos(D.hist,s),kg=kilos(log),min=minutos(s,Date.now()),l=DAYS[s.d].l;
  const[cifra,lema]=kg?[miles(kg),'KILOS MOVIDOS']:log.length?[String(log.length),log.length===1?'SERIE HECHA':'SERIES HECHAS']:[String(min),min===1?'MINUTO':'MINUTOS'];
- const titulo=!todo?'Tu sesión':w>=3?'¡Semana completa!':n===1?'¡Primera sesión!':n===H.meta?`¡${n} sesiones!`:mas?`¡Tu mejor día ${l}!`:M.length?'¡Has mejorado!':`¡Día ${l} hecho!`;
+ const titulo=!todo?'Tu sesión':semana.length===3?'¡Semana completa!':n===1?'¡Primera sesión!':n===H.meta?`¡${n} sesiones!`:mas?`¡Tu mejor día ${l}!`:M.length?'¡Has mejorado!':`¡Día ${l} hecho!`;
  const logros=[...(mas?[`<li class="kg1"><b>Récord</b> +${miles(mas)} kg</li>`]:[]),...M.map(m=>m.reps?`<li><b>${EX[m.e].sh}</b> +${m.reps} ${m.reps===1?'rep':'reps'}</li>`:`<li class="kg1"><b>${EX[m.e].sh}</b> ${es(m.de)} → ${es(m.a)} kg</li>`)],tope=todo?3:2;
  return`<section class="fn ${todo?'si':''}"><div class="nm"><h1>${titulo}</h1><p>${min} min, ${nSeries(log.length)}${s.cardio?`, cardio: ${s.cardio}`:''}</p></div>
  <div class="dw">${todo?`<div class="po" aria-hidden="true">${POLVO.map(({x,y,t,c})=>`<i class="${c}" style="--x:${x.toFixed()}px;--y:${y.toFixed()}px;--t:${t}px"></i>`).join('')}</div>`:''}${disco(l,cifra,lema)}</div>
  ${logros.length?`<ul class="lo">${logros.slice(0,tope).join('')}${logros.length>tope?`<li>y ${logros.length-tope} más</li>`:''}</ul>`:''}</section>
  <section class="pf">${todo?`<div class="hi"><span>Semana</span><div class="wk">${[0,1,2].map(i=>h2[i]===undefined?'<i></i>':`<i class="on d${DAYS[h2[i]].l} ${i===w-1?'hoy':''}">${DAYS[h2[i]].l}</i>`).join('')}</div></div>
- <div class="hi"><span>Sesión ${n}</span><div class="pa" role="img" aria-label="${n===meta?'Hito alcanzado':`Próximo hito: ${meta} sesiones`}">${Array.from({length:meta-desde},(_,i)=>{const v=desde+i+1;return`<i class="${v<=n?'on':''} ${v===n?'hoy':''}">${v===meta?meta:''}</i>`}).join('')}</div></div>`:`<div class="fa"><span class="s">Sin terminar</span>${faltan.map(([p,i])=>`<button data-a="pagina" data-v="${i}">${p.n}</button>`).join('')}</div>`}
+ <div class="hi"><span>Sesión ${n}</span><div class="pa" role="img" aria-label="${n===meta?'Hito alcanzado':`Próximo hito: ${meta} sesiones`}">${Array.from({length:meta-desde},(_,i)=>{const v=desde+i+1;return`<i class="${v<=n?'on':''} ${v===n?'hoy':''}">${v===meta?meta:''}</i>`}).join('')}</div></div>`:!faltan.length?'':`<div class="fa"><span class="s">Sin terminar</span>${faltan.map(([p,i])=>`<button data-a="pagina" data-v="${i}">${p.n}</button>`).join('')}</div>`}
  <button class="go" data-a="guarda">Guardar y cerrar</button><p class="s">Próxima: día ${DAYS[(s.d+1)%3].l}, con al menos un día sin pesas en medio.</p></section>`}
 // Al llegar al final con todo hecho: la cifra sube mientras cae el disco y, una vez por sesión, suena
 const CAE=650;let celebrada=0;
@@ -177,7 +178,7 @@ function tic(){const s=D.ses;if(!s||s.pausa)return;if(reposa()){cierra();return 
  for(const id in s.esc){const L=s.esc[id];if(!L.fin)continue;const l=Math.ceil((L.fin-Date.now())/1000);if(l<=0){L.fin=0;guarda();repinta(id.split('-')[0])}else{const x=$(`[data-pel="${id}"]`);if(x)x.textContent=l+' s'}}
  if(s.car&&!s.car.pausa&&!(Date.now()-s.car.visto<1e4)){s.car.visto=Date.now();guarda()}
  if(s.car){const P=paginas(s),p=P.find(q=>q.k==='int'||q.k==='cont'),{T,t,a,i}=donde(p);
-  if(i>=T.length){cierraCardio();guarda();repinta(p.b);return avanza(p.b)}
+  if(i>=T.length){cierraCardio();guarda();repinta(p.b);if(pag().k==='fin')celebra();return avanza(p.b)}
   if(i!==tramo)return repinta(p.b);const cT=$('#cT');if(cT)cT.textContent=mmss(p.k==='cont'?Math.floor(t):Math.ceil(a+T[i][0]-t));
   const r=$('#reloj');if(!r)return;if(p.k==='cont'){r.textContent=mmss(Math.floor(t));$('#ya').innerHTML=t>=p.B.ok?'<span class="up">Ya vale, hasta 20 min</span>':t>=p.B.min?'Mínimo de día malo cumplido':'Objetivo: 15–20 min'}else{r.textContent=mmss(Math.ceil(a+T[i][0]-t));$('#ya').textContent=`Quedan ${Math.ceil((T.reduce((x,y)=>x+y[0],0)-t)/60)} min`}
   $$('.tl b')[i].style.width=(t-a)/T[i][0]*100+'%'}}
