@@ -76,8 +76,8 @@ const tarjeta=(p,e,solo)=>{const E=EX[e.x.e];return`<article class="ej${solo?' s
 const numVuelta=(p,i)=>esTercera(p.vueltas[i])?'3ª serie, sola':`Vuelta ${i+1} de ${p.vueltas.filter(g=>!esTercera(g)).length}`;
 // Lo que se lee bajo el nombre del bloque en su pestaña: por dónde vas
 const detalle=p=>{const s=D.ses;if(p.k==='fin')return'';if(p.k==='prep')return`${s.prep.length} de ${PREP.length}`;
- if(p.vueltas){const v=enDescanso(p)?s.desc.h??s.desc.v-1:vuelta(p);if(!enDescanso(p)&&hecho(p)>=1)return'Hecho';return p.k==='lad'?'15 s entre peldaños':(p.ej.length>1?numVuelta(p,v):`Serie ${v+1} de ${p.vueltas.length}`)+(enDescanso(p)?' hecha':'')}
- if(s.car){const{T,i}=donde(p);return p.k==='int'&&i>0&&i<T.length-1?`Ronda ${Math.ceil(i/2)} de ${s.car.n}`:'En marcha'}
+ if(p.vueltas){const v=enDescanso(p)?s.desc.h??s.desc.v-1:vuelta(p);if(!enDescanso(p)&&hecho(p)>=1)return'Hecho';return p.k==='lad'&&!enDescanso(p)?'Método 3/7':(p.k==='lad'?`Escalera ${v+1} de ${p.vueltas.length}`:p.ej.length>1?numVuelta(p,v):`Serie ${v+1} de ${p.vueltas.length}`)+(enDescanso(p)?' hecha':'')}
+ if(s.car?.pausa)return'En pausa';if(s.car){const{T,i}=donde(p);return p.k==='int'&&i>0&&i<T.length-1?`Ronda ${Math.ceil(i/2)} de ${s.car.n}`:'En marcha'}
  return s.cardio?'Hecho':p.k==='int'?`Unos ${Math.round((300+rondasDe(s,p.B)*(p.B.on+p.B.off))/60)} min`:'15–20 min'};
 
 // El descanso ocupa la página del bloque: cuenta atrás en grande y, mientras, las repeticiones que quedaban
@@ -116,7 +116,7 @@ function final(){const s=D.ses,n=Object.values(s.log),k=[...new Set(n.map(l=>l.e
 
 // ---- pintar: la barra con una pestaña por bloque y el carril con todas las páginas; después solo cambia lo que toca
 function entreno(){const s=D.ses,P=paginas(s);s.pag=Math.min(s.pag,P.length-1);app.className='en d'+DAYS[s.d].l;
- app.innerHTML=`<nav class="top"><button class="tb" data-a="sal"><span>‹</span> Inicio</button><button class="tb" data-a="lista"><span class="pts">${P.map(p=>p.k==='fin'?'':'<i></i>').join('')}</span>Ver todo</button><div class="pes">${P.map((p,i)=>`<button data-a="pagina" data-v="${i}"><i>✓</i><span><b>${p.B?pestana(p.B):p.n}</b><small></small></span><u></u></button>`).join('')}</div></nav>
+ app.innerHTML=`<nav class="top"><button class="tb" data-a="sal"><span aria-hidden="true">‹</span> Inicio</button><button class="tb" data-a="lista"><span class="pts">${P.map(p=>p.k==='fin'?'':'<i></i>').join('')}</span>Ver todo</button><div class="pes">${P.map((p,i)=>`<button data-a="pagina" data-v="${i}"><i role="img" aria-label="Hecho">✓</i><span><b>${p.B?pestana(p.B):p.n}</b><small></small></span><u></u></button>`).join('')}</div></nav>
  <div class="rail" tabindex="-1">${P.map(p=>`<section class="pg1 k-${p.k}" data-b="${p.b}" aria-label="${p.n}">${pagina(p)}</section>`).join('')}</div><footer class="dk"></footer>`;
  const r=$('.rail');r.scrollLeft=s.pag*r.clientWidth;r.addEventListener('scroll',alDeslizar,{passive:true});centrada=-1;marcas()}
 // Deja en el centro la pestaña del bloque en el que estás. Solo al cambiar de bloque: si no, se movería mientras la deslizas
@@ -124,7 +124,9 @@ let centrada=-1;
 function centra(i){if(i===centrada)return;const t=$('.pes'),b=t.children[i];t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:centrada<0||quieto.matches?'instant':'smooth'});centrada=i}
 function alDeslizar(){const r=$('.rail'),i=Math.round(r.scrollLeft/r.clientWidth);if(D.ses&&i!==D.ses.pag&&i>=0){const b=otro?.split('-')[0];D.ses.pag=i;otro=null;guarda();if(b)repinta(b);const p=pag();if(p.k==='fin')repinta('fin');marcas()}}
 const irA=(i,suave=true)=>{const r=$('.rail'),n=r.children.length;i=Math.max(0,Math.min(n-1,i));r.scrollTo({left:i*r.clientWidth,behavior:suave&&!quieto.matches?'smooth':'instant'})};
-addEventListener('resize',()=>{const r=$('.rail');if(r){r.scrollLeft=D.ses.pag*r.clientWidth;centrada=-1;centra(D.ses.pag)}});
+const recoloca=()=>{const r=$('.rail');if(r){r.scrollLeft=D.ses.pag*r.clientWidth;centrada=-1;centra(D.ses.pag)}};
+// Al abrir con un entreno a medias, la letra llega después de pintar y cambia el ancho de las pestañas
+addEventListener('resize',recoloca);document.fonts.addEventListener('loadingdone',recoloca);
 // Repinta una página entera, o solo los mandos si los ejercicios son los mismos (así la figura no parpadea)
 function repinta(b){const el=$(`.pg1[data-b="${b}"]`),p=paginas(D.ses).find(q=>String(q.b)===String(b));if(!el||!p)return;
  const c=[...el.querySelectorAll('.ej[data-ej]')];if(p.vueltas&&!enDescanso(p)&&c.length===p.ej.length&&p.ej.every((e,i)=>c[i].querySelector('canvas').dataset.g===EX[e.x.e].g)){p.ej.forEach((e,i)=>{c[i].querySelector('.ct').innerHTML=mandos(p,e);c[i].querySelector('.sr').innerHTML=series(p,e)})}else el.innerHTML=pagina(p);marcas()}
