@@ -74,14 +74,18 @@ const series=(p,e)=>{if(p.k==='lad'||e.pasos.length<2)return'';const v=vuelta(p)
 const tarjeta=(p,e,solo)=>{const E=EX[e.x.e];return`<article class="ej${solo?' solo':''}" data-ej="${e.i}"><div class="es" data-a="ver" data-ej="${e.i}">${figura(E.g,E.n,solo?'':'dcha')}<div class="tx1"><h2>${E.n}</h2></div><div class="sr">${series(p,e)}</div><button class="cb" data-a="ver" data-ej="${e.i}" aria-label="Está ocupado o me molesta: ${E.n}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button></div><div class="ct">${mandos(p,e)}</div></article>`};
 // La 3ª serie que va sola no es otra vuelta de la superserie
 const numVuelta=(p,i)=>esTercera(p.vueltas[i])?'3ª serie, sola':`Vuelta ${i+1} de ${p.vueltas.filter(g=>!esTercera(g)).length}`;
-const cabecera=p=>{const v=p.vueltas&&p.k==='set'?numVuelta(p,vuelta(p)):'';return`<header class="hb"><h3>${p.n}</h3><span>${p.k==='set'&&p.ej.length>1?`${v}`:p.k==='lad'?'15 s entre peldaños':''}</span></header>`};
+// Lo que se lee bajo el nombre del bloque en su pestaña: por dónde vas
+const detalle=p=>{const s=D.ses;if(p.k==='fin')return'';if(p.k==='prep')return`${s.prep.length} de ${PREP.length}`;
+ if(p.vueltas){const v=enDescanso(p)?s.desc.h??s.desc.v-1:vuelta(p);if(!enDescanso(p)&&hecho(p)>=1)return'Hecho';return p.k==='lad'&&!enDescanso(p)?'Método 3/7':(p.k==='lad'?`Escalera ${v+1} de ${p.vueltas.length}`:p.ej.length>1?numVuelta(p,v):`Serie ${v+1} de ${p.vueltas.length}`)+(enDescanso(p)?' hecha':'')}
+ if(s.car?.pausa)return'En pausa';if(s.car){const{T,i}=donde(p);return p.k==='int'&&i>0&&i<T.length-1?`Ronda ${Math.ceil(i/2)} de ${s.car.n}`:'En marcha'}
+ return s.cardio?'Hecho':p.k==='int'?`Unos ${Math.round((300+rondasDe(s,p.B)*(p.B.on+p.B.off))/60)} min`:'15–20 min'};
 
 // El descanso ocupa la página del bloque: cuenta atrás en grande y, mientras, las repeticiones que quedaban
 const enDescanso=p=>{const d=D.ses.desc;return!!d&&d.b===p.b&&!d.ver};
 const sigue=p=>{const g=p.vueltas[D.ses.desc.v];return p.k==='lad'?min1(EX[g[0].x.e].sh):p.ej.length>1&&g.length>1?`vuelta ${D.ses.desc.v+1}`:`serie ${g[0].s+1}`};
 const cuanto=d=>`${d.lo<d.hi?d.lo+'–':''}${d.hi} s`;
 function descanso(p){const s=D.ses,d=s.desc,conRir=p.B.k==='ss'||p.B.k==='arm',h=d.h??d.v-1,H=(p.vueltas[h]||[]).filter(q=>s.log[q.id]);
- return`<header class="hb"><h3>${p.n}</h3><span>${p.k==='set'?(p.ej.length>1?numVuelta(p,h):`Serie ${h+1} de ${p.vueltas.length}`)+' hecha':''}</span></header><section class="de"><div class="rl"><span>Descanso de ${cuanto(d)}</span><b class="n cT" role="timer"></b><span class="cX"></span><div class="lin"><u class="cB"></u>${d.lo<d.hi?`<i style="left:${100*d.lo/d.hi}%"></i>`:''}</div></div>
+ return`<section class="de"><div class="rl"><span>Descanso de ${cuanto(d)}</span><b class="n cT" role="timer"></b><span class="cX"></span><div class="lin"><u class="cB"></u>${d.lo<d.hi?`<i style="left:${100*d.lo/d.hi}%"></i>`:''}</div></div>
  <div class="dn">${H.map(q=>{const l=s.log[q.id];return`<div class="dr"><div class="row"><span><b>${EX[l.e].sh}</b> ${l.reps} ${q.x.u||'reps'}${l.kg?` × ${es(l.kg)} kg`:''}</span><button data-a="corrige" data-i="${q.id}">Corregir</button></div>${conRir?`<div class="rr"><span class="s">¿Cuántas más te salían?</span>${botonesRir(q.id,l)}</div>`:''}</div>`}).join('')}</div></section>`}
 // Lo que pone en marcha el descanso, dicho antes de tocar nada
 function guia(p){const v=p.vueltas[vuelta(p)],a=activo(p);if(!a)return'<span class="es1">Vuelta hecha</span>';const s=D.ses,x=EX[a.x.e].sh.toLowerCase(),faltan=v.filter(q=>!s.log[q.id]),abre=p.desc&&abreDescanso(p.vueltas,a.id,Object.assign(Object.fromEntries(v.map(q=>[q.id,1])),s.log)),t=abre&&cuanto(p.desc);
@@ -90,18 +94,18 @@ function guia(p){const v=p.vueltas[vuelta(p)],a=activo(p);if(!a)return'<span cla
  return`<span class="es1">${uno}<small>${dos}</small></span>`}
 
 function pagina(p){const s=D.ses;
- if(p.k==='prep')return cabecera(p)+`<div class="g4">${PREP.map((q,i)=>`<button class="pr ${s.prep.includes(i)?'on':''}" data-a="prep" data-v="${i}" aria-pressed="${s.prep.includes(i)}"><span class="fg">${figura(q.g,q.n)}</span><span class="t"><b>${q.n}</b><span>${q.d}</span></span><i>✓</i></button>`).join('')}</div>`;
- if(p.vueltas)return enDescanso(p)?descanso(p):cabecera(p)+p.ej.map(e=>tarjeta(p,e,p.ej.length<2)).join('');
+ if(p.k==='prep')return`<div class="g4">${PREP.map((q,i)=>`<button class="pr ${s.prep.includes(i)?'on':''}" data-a="prep" data-v="${i}" aria-pressed="${s.prep.includes(i)}"><span class="fg">${figura(q.g,q.n)}</span><span class="t"><b>${q.n}</b><span>${q.d}</span></span><i>✓</i></button>`).join('')}</div>`;
+ if(p.vueltas)return enDescanso(p)?descanso(p):p.ej.map(e=>tarjeta(p,e,p.ej.length<2)).join('');
  if(p.k==='int'||p.k==='cont')return cardio(p);
  return final()}
 
 const rondasDe=(s,B)=>s.rondas??rondas(B,D.hist,s.d,fecha(new Date(s.t0)));
 function cardio(p){const s=D.ses,B=p.B,int=p.k==='int',n=int?rondasDe(s,B):0,g=int?(B.cuesta?'cuesta':'correr'):'andar',c=s.car;
- const marco=(lab,t,cue,g,mandos,cl='')=>`<header class="hb"><h3>${lab}</h3></header><article class="ej solo ca ${cl}"><div class="es">${figura(g,t)}<div class="tx1"><h2>${t}</h2><p>${cue}</p></div></div><div class="ct">${mandos}</div></article>`;
- if(!c)return marco(int?`Cardio, unos ${Math.round((300+n*(B.on+B.off))/60)} min`:'Cardio, 15–20 min',B.n,B.cue,g,`${s.cardio?`<p><span class="up">Cardio hecho: ${s.cardio}</span></p>`:''}${int?`<div class="row"><span>Rondas de ${B.on===60?'1 min':B.on+' s'} de ${min1(B.fuerte)} + ${B.off===60?'1 min':B.off+' s'} andando</span><div class="kg"><button class="ln" data-a="ron" data-v="-1" aria-label="Menos rondas">−</button><span class="n rn">${n}</span><button class="ln" data-a="ron" data-v="1" aria-label="Más rondas">+</button></div></div>`:`<p>${B.extra} Día malo: mínimo 10 min.</p>`}
+ const marco=(t,cue,g,mandos,cl='')=>`<article class="ej solo ca ${cl}"><div class="es">${figura(g,t)}<div class="tx1"><h2>${t}</h2><p>${cue}</p></div></div><div class="ct">${mandos}</div></article>`;
+ if(!c)return marco(B.n,B.cue,g,`${s.cardio?`<p><span class="up">Cardio hecho: ${s.cardio}</span></p>`:''}${int?`<div class="row"><span>Rondas de ${B.on===60?'1 min':B.on+' s'} de ${min1(B.fuerte)} + ${B.off===60?'1 min':B.off+' s'} andando</span><div class="kg"><button class="ln" data-a="ron" data-v="-1" aria-label="Menos rondas">−</button><span class="n rn">${n}</span><button class="ln" data-a="ron" data-v="1" aria-label="Más rondas">+</button></div></div>`:`<p>${B.extra} Día malo: mínimo 10 min.</p>`}
   <p class="s">${int&&B.extra?B.extra:''} ${int?B.inc+' '+B.empieza:''} ${B.alt}</p><button class="go" data-a="corre">${s.cardio?'Repetir':'Empezar'}</button>${int?`<button class="ln" data-a="malo">Día malo: ${B.min} rondas</button>`:''}`);
  const T=tramosDe(p),{i}=donde(p),q=T[Math.min(i,T.length-1)],fu=q[2];tramo=i;
- return marco(int&&i>0&&i<T.length-1?`Ronda ${Math.ceil(i/2)} de ${c.n}`:B.n,q[1],fu?`${B.cue} ${B.inc}`:int?(T[i+1]?`Luego: ${min1(T[i+1][1])}.`:'Último tramo.'):B.cue,fu?'correr':'andar',
+ return marco(q[1],fu?`${B.cue} ${B.inc}`:int?(T[i+1]?`Luego: ${min1(T[i+1][1])}.`:'Último tramo.'):B.cue,fu?'correr':'andar',
   `<div class="row"><div class="n big" id="reloj" role="timer"></div><span class="s" id="ya"></span></div><div class="tl">${T.map((x,j)=>`<i class="${x[2]?'h':''}" style="flex:${x[0]}"><b style="width:${j<i?100:0}%"></b></i>`).join('')}</div><div class="row"><button class="go ${fu?'day':''}" data-a="pausa">${c.pausa?'Seguir':'Pausa'}</button><button class="ln" data-a="salta">${int?'Saltar tramo':'Terminar'}</button>${int?'<button class="ln" data-a="acabaCardio">Terminar</button>':''}</div>`,fu?'fu':'')}
 const tramosDe=p=>p.k==='int'?tramos(p.B,D.ses.car.n):[[p.B.max,'Ritmo cómodo',0]];
 const donde=p=>{const c=D.ses.car,T=tramosDe(p),t=((c.pausa||Date.now())-c.t0)/1000;let a=0,i=0;while(i<T.length&&a+T[i][0]<=t)a+=T[i++][0];return{T,t,a,i}};
@@ -110,20 +114,25 @@ function final(){const s=D.ses,n=Object.values(s.log),k=[...new Set(n.map(l=>l.e
  return`<section class="fn"><div class="nm"><h1>${faltan.length?'Tu sesión':w>=3?'Semana completa':'Disco cargado'}</h1><p>${minutos(s,Date.now())} min y ${n.length} series apuntadas. ${w>=3?'Con esta, 3 de 3 sesiones.':`Con esta, ${w} de 3 esta semana.`}</p></div>${barra(h2,!faltan.length)}</section>
  <section class="pf">${k.length?`<p><span class="up">Has subido peso</span> ${k.map(e=>EX[e].sh).join(', ')}</p>`:''}${faltan.length?`<div class="fa"><span class="s">Sin terminar</span>${faltan.map(([p,i])=>`<button data-a="pagina" data-v="${i}">${p.n}</button>`).join('')}</div>`:''}<p class="s">Próxima sesión: día ${sig}, con al menos un día sin pesas en medio.</p><button class="go day" data-a="guarda">Guardar y cerrar</button></section>`}
 
-// ---- pintar: el carril con todas las páginas; después solo cambia lo que toca
+// ---- pintar: la barra con una pestaña por bloque y el carril con todas las páginas; después solo cambia lo que toca
 function entreno(){const s=D.ses,P=paginas(s);s.pag=Math.min(s.pag,P.length-1);app.className='en d'+DAYS[s.d].l;
- app.innerHTML=`<nav class="top"><button class="bk" data-a="sal" aria-label="Salir al inicio">✕</button><div class="bars">${P.map((p,i)=>`<button data-a="pagina" data-v="${i}" aria-label="${p.n}"><i><b></b></i></button>`).join('')}</div><button data-a="lista">Todo</button></nav>
- <div class="rail" tabindex="-1">${P.map(p=>`<section class="pg1 k-${p.k}" data-b="${p.b}">${pagina(p)}</section>`).join('')}</div><footer class="dk"></footer>`;
- const r=$('.rail');r.scrollLeft=s.pag*r.clientWidth;r.addEventListener('scroll',alDeslizar,{passive:true});marcas();Figuras.trae($$('.rail canvas').map(c=>c.dataset.g))}
-let ultimaPag=-1;
+ app.innerHTML=`<nav class="top"><button class="tb" data-a="sal"><span aria-hidden="true">‹</span> Inicio</button><button class="tb" data-a="lista"><span class="pts">${P.map(p=>p.k==='fin'?'':'<i></i>').join('')}</span>Ver todo</button><div class="pes">${P.map((p,i)=>`<button data-a="pagina" data-v="${i}"><i role="img" aria-label="Hecho">✓</i><span><b>${p.B?pestana(p.B):p.n}</b><small></small></span><u></u></button>`).join('')}</div></nav>
+ <div class="rail" tabindex="-1">${P.map(p=>`<section class="pg1 k-${p.k}" data-b="${p.b}" aria-label="${p.n}">${pagina(p)}</section>`).join('')}</div><footer class="dk"></footer>`;
+ const r=$('.rail');r.scrollLeft=s.pag*r.clientWidth;r.addEventListener('scroll',alDeslizar,{passive:true});centrada=-1;marcas();Figuras.trae($$('.rail canvas').map(c=>c.dataset.g))}
+// Deja en el centro la pestaña del bloque en el que estás. Solo al cambiar de bloque: si no, se movería mientras la deslizas
+let centrada=-1;
+function centra(i){if(i===centrada)return;const t=$('.pes'),b=t.children[i];t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:centrada<0||quieto.matches?'instant':'smooth'});centrada=i}
 function alDeslizar(){const r=$('.rail'),i=Math.round(r.scrollLeft/r.clientWidth);if(D.ses&&i!==D.ses.pag&&i>=0){const b=otro?.split('-')[0];D.ses.pag=i;otro=null;guarda();if(b)repinta(b);const p=pag();if(p.k==='fin')repinta('fin');marcas()}}
 const irA=(i,suave=true)=>{const r=$('.rail'),n=r.children.length;i=Math.max(0,Math.min(n-1,i));r.scrollTo({left:i*r.clientWidth,behavior:suave&&!quieto.matches?'smooth':'instant'})};
-addEventListener('resize',()=>{const r=$('.rail');if(r)r.scrollLeft=D.ses.pag*r.clientWidth});
+const recoloca=()=>{const r=$('.rail');if(r){r.scrollLeft=D.ses.pag*r.clientWidth;centrada=-1;centra(D.ses.pag)}};
+// Al abrir con un entreno a medias, la letra llega después de pintar y cambia el ancho de las pestañas
+addEventListener('resize',recoloca);document.fonts.addEventListener('loadingdone',recoloca);
 // Repinta una página entera, o solo los mandos si los ejercicios son los mismos (así la figura no parpadea)
 function repinta(b){const el=$(`.pg1[data-b="${b}"]`),p=paginas(D.ses).find(q=>String(q.b)===String(b));if(!el||!p)return;
- const c=[...el.querySelectorAll('.ej[data-ej]')];if(p.vueltas&&!enDescanso(p)&&c.length===p.ej.length&&p.ej.every((e,i)=>c[i].querySelector('canvas').dataset.g===EX[e.x.e].g)){el.querySelector('.hb').outerHTML=cabecera(p);p.ej.forEach((e,i)=>{c[i].querySelector('.ct').innerHTML=mandos(p,e);c[i].querySelector('.sr').innerHTML=series(p,e)})}else el.innerHTML=pagina(p);marcas()}
+ const c=[...el.querySelectorAll('.ej[data-ej]')];if(p.vueltas&&!enDescanso(p)&&c.length===p.ej.length&&p.ej.every((e,i)=>c[i].querySelector('canvas').dataset.g===EX[e.x.e].g)){p.ej.forEach((e,i)=>{c[i].querySelector('.ct').innerHTML=mandos(p,e);c[i].querySelector('.sr').innerHTML=series(p,e)})}else el.innerHTML=pagina(p);marcas()}
 function marcas(){const s=D.ses,P=paginas(s),i=Math.min(s.pag,P.length-1),p=P[i],sig=P[i+1];
- $$('.bars button').forEach((b,j)=>{const h=P[j]?.k==='fin'?0:hecho(P[j]);b.className=(j===i?'cu':'')+(h>=1?' ok':'');b.querySelector('b').style.width=h*100+'%'});
+ $$('.pes button').forEach((b,j)=>{const q=P[j];if(!q)return;const h=q.k==='fin'?0:hecho(q),d=$$('.pts i')[j];b.className=(j===i?'cu':'')+(h>=1?' ok':'');if(d)d.className=b.className;
+  if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.querySelector('small').textContent=j===i?detalle(q):'';b.querySelector('u').style.width=h*100+'%'});centra(i);
  $$('.pg1').forEach((el,j)=>{el.inert=j!==i;el.classList.toggle('hecha',P[j]&&hecho(P[j])>=1)});
  let m;const c=s.car&&p.k!=='int'&&p.k!=='cont';
  if(p.vueltas&&enDescanso(p))m=`<button class="go" data-a="saltaDescanso">Empezar ${sigue(p)}</button>`;

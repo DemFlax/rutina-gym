@@ -17,7 +17,7 @@ Entrena siempre desde el icono: Safari y la app instalada no comparten los datos
 - `rutina.txt`: el texto original de la rutina. Es la fuente: se muestra tal cual en «Ver la rutina».
 - `datos.js`: la misma rutina en datos. `test/comprobar.js` falla si un texto o una dosis no coincide con `rutina.txt`.
 - `sesion.js`: reglas (rotación, series, rondas, cuándo subir peso), sin pantalla.
-- `app.js`, `estilos.css`: la pantalla. Cada bloque es una página que se desliza; los dos ejercicios de una superserie van en la misma.
+- `app.js`, `estilos.css`: la pantalla. Cada bloque es una página que se desliza y una pestaña con su nombre en la barra de arriba; los dos ejercicios de una superserie van en la misma.
 - `figuras/`: un vídeo corto en bucle por movimiento (26), ya calculado. Arriba lleva el color y abajo la transparencia, para que la misma figura valga sobre el fondo de cada día. El `.webp` es su primer cuadro: se ve mientras carga el vídeo, si falta o si el móvil pide menos movimiento. `cajas.json`: el hueco que ocupa cada figura. `lista.js`: generado.
 - `figuras.js`: reproduce y coloca las figuras, y guarda los 26 vídeos en el móvil la primera vez (unos 10 MB) para usarlos sin cobertura. Una versión nueva solo descarga los que cambian.
 - `figura3d/`: de dónde salen los vídeos. Su README explica cómo rehacer uno.
