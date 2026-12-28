@@ -1,6 +1,6 @@
 # rutina-gym
 
-App web para seguir la rutina de entrenamiento (días A, B y C) desde el móvil: qué toca, cómo se hace cada ejercicio, registro de peso y repeticiones con un toque, descansos y cardio con cronómetro. Sin dependencias ni compilación.
+App web para seguir la rutina de entrenamiento (días A, B y C) desde el móvil: se elige el día al abrir (el que toca sale destacado), se ve cómo se hace cada ejercicio, se apunta peso y repeticiones con un toque y el descanso y el cardio llevan cronómetro. Sin dependencias ni compilación.
 
 ## Instalar en el iPhone
 
@@ -8,7 +8,9 @@ App web para seguir la rutina de entrenamiento (días A, B y C) desde el móvil:
 2. Compartir → **Añadir a pantalla de inicio**.
 3. Ábrela una vez con conexión. Desde entonces funciona sin cobertura.
 
-Entrena siempre desde el icono: Safari y la app instalada no comparten los datos. Los datos se guardan solo en el móvil. En **Mi progreso** hay una copia de seguridad para pasarlos a otro.
+Las versiones nuevas llegan solas: la app las descarga al abrirla y las muestra la siguiente vez. No hace falta reinstalarla, y no conviene: borrar el icono borra los datos.
+
+Entrena siempre desde el icono: Safari y la app instalada no comparten los datos. Los datos se guardan solo en el móvil. En **Mi progreso** están las sesiones con su fecha y sus series, y una copia de seguridad para pasarlos a otro.
 
 ## Archivos
 
@@ -17,7 +19,7 @@ Entrena siempre desde el icono: Safari y la app instalada no comparten los datos
 - `sesion.js`: reglas (rotación, fases, series, rondas, cuándo subir peso), sin pantalla.
 - `app.js`, `estilos.css`: la pantalla. Cada bloque es una página que se desliza; los dos ejercicios de una superserie van en la misma.
 - `movimientos.js`: los 26 movimientos, como posición del cuerpo en cada instante, con su material (banco, polea, cinta) y su cámara.
-- `cuerpo.js`: esqueleto; coloca brazos y piernas para que manos y pies lleguen a donde toca. `motor.js`: dibujo en 3D (WebGL2).
+- `cuerpo.js`: esqueleto; coloca brazos y piernas para que manos y pies lleguen a donde toca. `motor.js`: dibujo en 3D (WebGL2). En la figura, el amarillo es solo del músculo que trabaja (lo comprueba un test).
 - `modelo.js`: generado por `scripts/modelo.mjs` (cuerpo, huesos y músculos). La cabecera de ese programa dice cómo rehacerlo.
 - `scripts/una-pagina.js`: junta la app en un solo archivo HTML, para enseñarla sin publicarla.
 - `sw.js`: generado. Tras cambiar cualquier archivo, `node scripts/version.js`; si no, el móvil seguiría con la versión anterior (lo comprueba un test).
@@ -28,6 +30,7 @@ Tests: `node --test`.
 
 - La Fase 2 empieza tras dos semanas seguidas de 3 sesiones, contando desde el 4 de enero de 2027.
 - «+1 ronda por semana» cuenta desde la primera semana de la Fase 2.
+- El descanso arranca al cerrar cada vuelta (o cada serie, si el ejercicio va solo), nunca entre los dos ejercicios de una superserie. Al cambiar de bloque no hay descanso cronometrado, porque la rutina no lo indica.
 - La 3ª serie de elevaciones aparece sola tras 2 semanas sin molestias de hombro (la app lo pregunta en la sesión siguiente).
 
 ## Créditos
