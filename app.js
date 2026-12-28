@@ -114,7 +114,7 @@ function final(){const s=D.ses,n=Object.values(s.log),k=[...new Set(n.map(l=>l.e
 function entreno(){const s=D.ses,P=paginas(s);s.pag=Math.min(s.pag,P.length-1);app.className='en d'+DAYS[s.d].l;
  app.innerHTML=`<nav class="top"><button class="bk" data-a="sal" aria-label="Salir al inicio">✕</button><div class="bars">${P.map((p,i)=>`<button data-a="pagina" data-v="${i}" aria-label="${p.n}"><i><b></b></i></button>`).join('')}</div><button data-a="lista">Todo</button></nav>
  <div class="rail" tabindex="-1">${P.map(p=>`<section class="pg1 k-${p.k}" data-b="${p.b}">${pagina(p)}</section>`).join('')}</div><footer class="dk"></footer>`;
- const r=$('.rail');r.scrollLeft=s.pag*r.clientWidth;r.addEventListener('scroll',alDeslizar,{passive:true});marcas()}
+ const r=$('.rail');r.scrollLeft=s.pag*r.clientWidth;r.addEventListener('scroll',alDeslizar,{passive:true});marcas();Figuras.trae($$('.rail canvas').map(c=>c.dataset.g))}
 let ultimaPag=-1;
 function alDeslizar(){const r=$('.rail'),i=Math.round(r.scrollLeft/r.clientWidth);if(D.ses&&i!==D.ses.pag&&i>=0){const b=otro?.split('-')[0];D.ses.pag=i;otro=null;guarda();if(b)repinta(b);const p=pag();if(p.k==='fin')repinta('fin');marcas()}}
 const irA=(i,suave=true)=>{const r=$('.rail'),n=r.children.length;i=Math.max(0,Math.min(n-1,i));r.scrollTo({left:i*r.clientWidth,behavior:suave&&!quieto.matches?'smooth':'instant'})};
