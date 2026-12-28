@@ -82,13 +82,13 @@ const detalle=p=>{const s=D.ses;if(p.k==='fin')return'';if(p.k==='prep')return`$
 
 // El descanso ocupa la página del bloque: cuenta atrás en grande y, mientras, las repeticiones que quedaban
 const enDescanso=p=>{const d=D.ses.desc;return!!d&&d.b===p.b&&!d.ver};
-const sigue=p=>{const g=p.vueltas[D.ses.desc.v];return p.k==='lad'?min1(EX[g[0].x.e].sh):p.ej.length>1&&g.length>1?`vuelta ${D.ses.desc.v+1}`:`serie ${g[0].s+1}`};
+const sigue=p=>{if(D.ses.desc.sig){const q=trasBloque(paginas(D.ses),p.b,hecho);return q?min1(q.n):'el siguiente'}const g=p.vueltas[D.ses.desc.v];return p.k==='lad'?min1(EX[g[0].x.e].sh):p.ej.length>1&&g.length>1?`vuelta ${D.ses.desc.v+1}`:`serie ${g[0].s+1}`};
 const cuanto=d=>`${d.lo<d.hi?d.lo+'–':''}${d.hi} s`;
 function descanso(p){const s=D.ses,d=s.desc,conRir=p.B.k==='ss'||p.B.k==='arm',h=d.h??d.v-1,H=(p.vueltas[h]||[]).filter(q=>s.log[q.id]);
  return`<section class="de"><div class="rl"><span>Descanso de ${cuanto(d)}</span><b class="n cT" role="timer"></b><span class="cX"></span><div class="lin"><u class="cB"></u>${d.lo<d.hi?`<i style="left:${100*d.lo/d.hi}%"></i>`:''}</div></div>
  <div class="dn">${H.map(q=>{const l=s.log[q.id];return`<div class="dr"><div class="row"><span><b>${EX[l.e].sh}</b> ${l.reps} ${q.x.u||'reps'}${l.kg?` × ${es(l.kg)} kg`:''}</span><button data-a="corrige" data-i="${q.id}">Corregir</button></div>${conRir?`<div class="rr"><span class="s">¿Cuántas más te salían?</span>${botonesRir(q.id,l)}</div>`:''}</div>`}).join('')}</div></section>`}
 // Lo que pone en marcha el descanso, dicho antes de tocar nada
-function guia(p){const v=p.vueltas[vuelta(p)],a=activo(p);if(!a)return'<span class="es1">Vuelta hecha</span>';const s=D.ses,x=EX[a.x.e].sh.toLowerCase(),faltan=v.filter(q=>!s.log[q.id]),abre=p.desc&&abreDescanso(p.vueltas,a.id,Object.assign(Object.fromEntries(v.map(q=>[q.id,1])),s.log)),t=abre&&cuanto(p.desc);
+function guia(p){const v=p.vueltas[vuelta(p)],a=activo(p);if(!a)return'<span class="es1">Vuelta hecha</span>';const s=D.ses,x=EX[a.x.e].sh.toLowerCase(),faltan=v.filter(q=>!s.log[q.id]),abre=descansoTras(paginas(s),p,a.id,Object.assign(Object.fromEntries(v.map(q=>[q.id,1])),s.log),hecho),t=abre&&cuanto(abre);
  const r=a.x.r,uno=p.k==='lad'?`Toca un peldaño al hacerlo`:r[0]===r[1]||a.x.u?`Al acabar, toca <b>Serie ${a.s+1} hecha</b>`:faltan.length<v.length?`Sin parar, ahora <b>${x}</b>`:`Toca tus reps de <b>${x}</b>`;
  const dos=p.k==='lad'?`15 s entre peldaños${t?` y ${t} al acabar`:''}`:faltan.length>1?(t?`El descanso de ${t} va tras los dos`:'Última vuelta, sin descanso en medio'):t?`Al tocarlo, descanso de ${t}`:p.vueltas.length>1?'Es la última: después, otro bloque':'';
  return`<span class="es1">${uno}<small>${dos}</small></span>`}
@@ -155,7 +155,7 @@ const pinta=()=>{if(!D.ses||D.ses.pausa){inicio();recarga()}else entreno()};
 // ---- relojes
 function tic(){const s=D.ses;if(!s||s.pausa)return;if(reposa()){cierra();return pinta()}
  if(s.desc){const d=s.desc,l=Math.ceil((d.fin-Date.now())/1000);const espera=d.ver&&otro&&deBloque(otro,d.b);if(l<=0){if(l>-3&&d.av!==2){d.av=2;pita(2)}if(!espera)return finDescanso()}const ya=d.lo<d.hi&&l<=d.hi-d.lo;if(ya&&!d.av){d.av=1;pita(1)}
-  $$('.cT').forEach(x=>x.textContent=mmss(Math.max(0,l)));$$('.cX').forEach(x=>x.textContent=ya?'Ya puedes seguir':'Al terminar, pasa solo a la siguiente');$$('.ds,.rl').forEach(x=>x.classList.toggle('ya',ya));$$('.cB').forEach(x=>x.style.width=100*Math.min(1,1-(d.fin-Date.now())/1000/d.hi)+'%')}
+  $$('.cT').forEach(x=>x.textContent=mmss(Math.max(0,l)));$$('.cX').forEach(x=>x.textContent=ya?'Ya puedes seguir':d.sig?'Al terminar, pasa al siguiente bloque':'Al terminar, pasa solo a la siguiente');$$('.ds,.rl').forEach(x=>x.classList.toggle('ya',ya));$$('.cB').forEach(x=>x.style.width=100*Math.min(1,1-(d.fin-Date.now())/1000/d.hi)+'%')}
  for(const id in s.esc){const L=s.esc[id];if(!L.fin)continue;const l=Math.ceil((L.fin-Date.now())/1000);if(l<=0){L.fin=0;guarda();repinta(id.split('-')[0])}else{const x=$(`[data-pel="${id}"]`);if(x)x.textContent=l+' s'}}
  if(s.car&&!s.car.pausa&&!(Date.now()-s.car.visto<1e4)){s.car.visto=Date.now();guarda()}
  if(s.car){const P=paginas(s),p=P.find(q=>q.k==='int'||q.k==='cont'),{T,t,a,i}=donde(p);
@@ -172,7 +172,13 @@ const cierraCardio=()=>{const s=D.ses,p=paginas(s).find(q=>q.k==='int'||q.k==='c
 // Un descanso que se corta porque empieza otra cosa deja su bloque en la vuelta siguiente
 const cortaDescanso=()=>{const s=D.ses,d=s.desc;if(!d)return;s.desc=null;s.vuelta[d.b]=d.v;repinta(d.b)};
 const deBloque=(id,b)=>id.split('-')[0]===String(b);
-const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;tocado=Date.now();if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b)};
+// Al acabar el que va entre bloques se pasa al siguiente, salvo que ya estés en otro o con una hoja abierta
+const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;tocado=Date.now();if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b);
+ if(!d.sig||pag().b!==d.b||!$('#hoja').hidden)return;const P=paginas(s),q=trasBloque(P,d.b,hecho),i=P.indexOf(q),tarde=Date.now()-d.fin>3e3;if(!q)return;
+ // acabó con la app cerrada: se abre ya en el siguiente, sin deslizar
+ if(tarde){s.pag=i;guarda()}irA(i,!tarde);marcas()};
+// Empezar otro bloque termina el descanso que había antes de él
+const empiezaBloque=b=>{const d=D.ses.desc;if(d?.sig&&d.b!==b)cortaDescanso()};
 
 // ---- figuras: en cada fotograma se dibujan solo las que se ven
 let vista3d=null;const puede=(()=>{try{return Motor.arranca()}catch(e){console.error(e);return false}})();
@@ -194,8 +200,8 @@ let pend=null;const lista=e=>PESOS[EX[e].w.startsWith('db')?'db':EX[e].w];
 const pideKg=(e,luego)=>{pend=luego||null;hoja('¿Cuánto peso?',`<p class="s">${EX[e].n}, ${LADO[EX[e].w]}. Lo pones una vez y se queda guardado; el ajuste fino, con − y +.</p><div class="gr">${lista(e).map(v=>`<button data-a="ponKg" data-v="${v}" data-e="${e}" class="${v===kgDe(e)?'on':''}">${v}</button>`).join('')}</div><button class="op" data-a="ponKg" data-v="0" data-e="${e}">Sin apuntar peso</button>`)};
 const busca=id=>{for(const p of paginas(D.ses))for(const g of p.vueltas||[])for(const q of g)if(q.id===id)return{p,q}};
 // Apunta una serie. Si con ella se cierra la vuelta, arranca el descanso.
-const apunta=(id,r)=>{const s=D.ses,{p,q}=busca(id),e=q.x.e,nueva=!s.log[id],v=p.vueltas.findIndex(g=>g.some(y=>y.id===id));s.log[id]=nueva?{e,s:q.s??0,kg:kgDe(e),reps:r,rir:null,...(q.k==='lad'?{esc:1}:{de:q.x.s})}:{...s.log[id],reps:r};otro=null;s.tu=Date.now();if(s.desc?.b===p.b)delete s.desc.ver;
- if(nueva&&p.desc&&abreDescanso(p.vueltas,id,s.log)){cortaDescanso();s.desc={b:p.b,h:v,v:pendiente(s,p),...p.desc,fin:Date.now()+p.desc.hi*1000}}
+const apunta=(id,r)=>{const s=D.ses,{p,q}=busca(id),e=q.x.e,nueva=!s.log[id],v=p.vueltas.findIndex(g=>g.some(y=>y.id===id));s.log[id]=nueva?{e,s:q.s??0,kg:kgDe(e),reps:r,rir:null,...(q.k==='lad'?{esc:1}:{de:q.x.s})}:{...s.log[id],reps:r};otro=null;s.tu=Date.now();if(s.desc?.b===p.b)delete s.desc.ver;if(nueva)empiezaBloque(p.b);
+ const d=nueva&&descansoTras(paginas(s),p,id,s.log,hecho);if(d){cortaDescanso();s.desc={b:p.b,h:v,v:d.sig?v:pendiente(s,p),...d,fin:Date.now()+d.hi*1000}}
  if(!nueva&&s.desc?.b!==p.b&&hecho(p)<1)s.vuelta[p.b]=pendiente(s,p);
  guarda();repinta(p.b)};
 // Una escalera a medias cuenta con los peldaños que se hicieron
@@ -225,11 +231,11 @@ const act={
  borra(_,b){const s=D.ses,id=b.dataset.i,{p}=busca(id);delete s.log[id];delete s.esc[id];if(s.desc?.b===p.b)s.desc=null;s.vuelta[p.b]=p.vueltas.findIndex(g=>g.some(y=>y.id===id));otro=null;guarda();repinta(p.b)},
  rir(v,b){const l=D.ses.log[b.dataset.i];l.rir=l.rir===v?null:v;guarda();repinta(pag().b)},
  // tocar una serie: si está hecha, la corrige; si no, salta a ella sin esperar
- serie(_,b){const s=D.ses,{p,q}=busca(b.dataset.i);s.vuelta[p.b]=q.s;if(s.desc?.b===p.b&&s.desc.v<=q.s)s.desc=null;otro=s.log[q.id]?(otro===q.id?null:q.id):null;guarda();repinta(p.b)},
+ serie(_,b){const s=D.ses,{p,q}=busca(b.dataset.i);s.vuelta[p.b]=q.s;if(s.desc?.b===p.b&&!s.desc.sig&&s.desc.v<=q.s)s.desc=null;otro=s.log[q.id]?(otro===q.id?null:q.id):null;guarda();repinta(p.b)},
  saltaDescanso(){finDescanso()},
- verDescanso(){const s=D.ses,b=s.desc.b,i=paginas(s).findIndex(p=>p.b===b);delete s.desc.ver;otro=null;guarda();repinta(b);if(i!==s.pag)irA(i)},
+ verDescanso(){const s=D.ses,b=s.desc.b,i=paginas(s).findIndex(p=>p.b===b);delete s.desc.ver;otro=null;guarda();repinta(b);if(s.desc&&i!==s.pag)irA(i)},
  corrige(_,b){const s=D.ses,{p,q}=busca(b.dataset.i);s.desc.ver=1;s.vuelta[p.b]=p.vueltas.findIndex(g=>g.includes(q));otro=q.id;guarda();repinta(p.b)},
- peldano(_,b){const s=D.ses,id=b.dataset.i,e=busca(id).q.x.e,L=s.esc[id]||={n:0,fin:0};if(L.fin){L.fin=0;guarda();return repinta(pag().b)}if(D.kg[e]===undefined)return pideKg(e,()=>act.peldano(0,b));L.n++;if(L.n>4)return apunta(id,25);L.fin=Date.now()+15e3;guarda();repinta(pag().b)},
+ peldano(_,b){const s=D.ses,id=b.dataset.i,e=busca(id).q.x.e,L=s.esc[id]||={n:0,fin:0};if(L.fin){L.fin=0;guarda();return repinta(pag().b)}if(D.kg[e]===undefined)return pideKg(e,()=>act.peldano(0,b));empiezaBloque(pag().b);L.n++;if(L.n>4)return apunta(id,25);L.fin=Date.now()+15e3;guarda();repinta(pag().b)},
  corto(_,b){const id=b.dataset.i,L=D.ses.esc[id]||{n:0};L.fin=0;conPeso(id,[0,3,7,12,18][L.n])},
  ron(v){const s=D.ses,B=pag().B;s.rondas=Math.min(B.max,Math.max(B.min,rondasDe(s,B)+v));guarda();repinta(pag().b)},
  malo(){D.ses.rondas=pag().B.min;guarda();repinta(pag().b)},
@@ -243,12 +249,13 @@ const act={
   vista3d=$('.g3 canvas');vista3d.gira=0;let x0=null,g0=0;vista3d.onpointerdown=ev=>{x0=ev.clientX;g0=vista3d.gira;vista3d.setPointerCapture(ev.pointerId)};vista3d.onpointermove=ev=>{if(x0!==null)vista3d.gira=g0-(ev.clientX-x0)*.011};vista3d.onpointerup=vista3d.onpointercancel=()=>x0=null},
  cambia(v,b){const k=b.dataset.k,s=D.ses,c=s.cambio;if(c[k]===undefined)c[k]=v;else delete c[k];cierra();guarda();repinta(pag().b)},
  tarde(){const s=D.ses,b=pag().b,i=s.orden.indexOf(b),j=s.orden.findIndex((q,n)=>n>i&&DAYS[s.d].b[q].k==='ss');[s.orden[i],s.orden[j]]=[s.orden[j],s.orden[i]];cierra();cortaDescanso();guarda();entreno()},
- fuera(_,b){const s=D.ses,k=b.dataset.k,p=pag(),e=p.ej.find(q=>p.b+'-'+q.i===k);const antes=pendiente(s,p);if(p.k==='lad')cortaEscalera(e.pasos[0]);const algo=p.vueltas[antes].some(q=>s.log[q.id]);
+ fuera(_,b){const s=D.ses,k=b.dataset.k,p=pag(),e=p.ej.find(q=>p.b+'-'+q.i===k);const antes=pendiente(s,p),faltaba=hecho(p)<1;if(p.k==='lad')cortaEscalera(e.pasos[0]);const algo=p.vueltas[antes].some(q=>s.log[q.id]);
   s.fuera[k]=e.pasos.filter(q=>s.log[q.id]).map(q=>q.s??0);otro=null;const q=paginas(s).find(y=>y.b===p.b),v=q?pendiente(s,q):0,queda=q&&hecho(q)<1;
-  // el descanso sigue si aún queda otra vuelta, y arranca si parar este ejercicio cierra la que estaba en marcha
-  if(s.desc?.b===p.b){if(queda&&v>0){s.desc.v=v;s.desc.h=v-1;delete s.desc.ver}else s.desc=null}else if(queda&&algo&&v>antes&&q.desc){cortaDescanso();s.desc={b:p.b,h:v-1,v,...q.desc,fin:Date.now()+q.desc.hi*1000}}
+  // el descanso sigue si aún queda otra vuelta u otro bloque, y arranca si parar este ejercicio cierra la vuelta que estaba en marcha
+  const u=q?q.vueltas.length-1:0,sig=q&&!queda&&trasBloque(paginas(s),p.b,hecho)?{h:u,v:u,sig:1}:null;
+  if(s.desc?.b===p.b){if(queda&&v>0){s.desc.v=v;s.desc.h=v-1;delete s.desc.ver}else if(sig){Object.assign(s.desc,sig);delete s.desc.ver}else s.desc=null}else if(sig&&faltaba&&algo){const[lo,hi]=descansoDe(p.B);cortaDescanso();s.desc={b:p.b,...sig,lo,hi,fin:Date.now()+hi*1000}}else if(queda&&algo&&v>antes&&q.desc){cortaDescanso();s.desc={b:p.b,h:v-1,v,...q.desc,fin:Date.now()+q.desc.hi*1000}}
   cierra();guarda();if(q){s.vuelta[p.b]=v;guarda();repinta(p.b)}else entreno()},
- vuelve(_,b){const s=D.ses,k=b.dataset.k,bl=parseInt(k);delete s.fuera[k];const P=paginas(s),i=P.findIndex(q=>q.b===bl);s.vuelta[bl]=pendiente(s,P[i]);s.pag=i;cierra();guarda();entreno()},
+ vuelve(_,b){const s=D.ses,k=b.dataset.k,bl=parseInt(k);delete s.fuera[k];if(s.desc?.sig&&s.desc.b===bl)s.desc=null;const P=paginas(s),i=P.findIndex(q=>q.b===bl);s.vuelta[bl]=pendiente(s,P[i]);s.pag=i;cierra();guarda();entreno()},
  lista(){const P=paginas(D.ses);hoja('Día '+DAYS[D.ses.d].l,P.map((p,i)=>p.k==='fin'?'':`<button class="op bl ${hecho(p)>=1?'ok':''} ${i===D.ses.pag?'cu':''}" data-a="ir" data-v="${i}"><i>${hecho(p)>=1?'✓':''}</i><span><b>${p.n}</b>${p.vueltas?p.ej.map(e=>`<span>${EX[e.x.e].n}</span>`).join(''):''}</span><em>${p.vueltas?`${p.vueltas.flat().filter(q=>D.ses.log[q.id]).length}/${p.vueltas.flat().length}`:''}</em></button>`).join('')+Object.keys(D.ses.fuera).map(k=>{const[b,i]=k.split('-'),x=DAYS[D.ses.d].b[b].x[i],e=x.alt?.[D.ses.cambio[k]]?.e||x.e;return`<button class="op" data-a="vuelve" data-k="${k}">Parado hoy: ${EX[e].n}<br><b>Volver a hacerlo</b></button>`}).join('')+`<button class="op" data-a="ir" data-v="${P.length-1}"><b>Terminar la sesión</b></button><button class="op" data-a="sal">Salir al inicio sin perder nada</button>`,1)},
  ir(v){cierra();irA(v,false)},sal(){cierra();if(sinDatos(D.ses)&&!D.ses.prep.length){D.ses=null;duerme();guarda();return pinta()}const c=D.ses.car;if(c&&!c.pausa)c.pausa=Date.now();D.ses.pausa=true;D.ses.tp=Date.now();duerme();guarda();pinta()},
  guarda(){const s=D.ses;for(const p of paginas(s))for(const q of p.vueltas?.flat()||[])if(q.k==='lad')cortaEscalera(q);const log=Object.values(s.log);if(s.car)cierraCardio();if(log.length||s.cardio)D.hist.push({f:fecha(new Date(s.t0)),d:s.d,min:minutos(s,Date.now()),corta:s.corta,cardio:s.cardio||null,hombro:null,log});D.ses=null;corta=false;duerme();guarda();pinta()},
