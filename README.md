@@ -1,0 +1,37 @@
+# rutina-gym
+
+App web para seguir la rutina de entrenamiento (días A, B y C) desde el móvil: qué toca, cómo se hace cada ejercicio, registro de peso y repeticiones con un toque, descansos y cardio con cronómetro. Sin dependencias ni compilación.
+
+## Instalar en el iPhone
+
+1. Abre https://demflax.github.io/rutina-gym/ en Safari.
+2. Compartir → **Añadir a pantalla de inicio**.
+3. Ábrela una vez con conexión. Desde entonces funciona sin cobertura.
+
+Entrena siempre desde el icono: Safari y la app instalada no comparten los datos. Los datos se guardan solo en el móvil. En **Mi progreso** hay una copia de seguridad para pasarlos a otro.
+
+## Archivos
+
+- `rutina.txt`: el texto original de la rutina. Es la fuente: se muestra tal cual en «Ver la rutina».
+- `datos.js`: la misma rutina en datos. `test/comprobar.js` falla si un texto o una dosis no coincide con `rutina.txt`.
+- `sesion.js`: reglas (rotación, fases, series, rondas, cuándo subir peso), sin pantalla.
+- `app.js`, `estilos.css`: la pantalla. Cada bloque es una página que se desliza; los dos ejercicios de una superserie van en la misma.
+- `movimientos.js`: los 26 movimientos, como posición del cuerpo en cada instante, con su material (banco, polea, cinta) y su cámara.
+- `cuerpo.js`: esqueleto; coloca brazos y piernas para que manos y pies lleguen a donde toca. `motor.js`: dibujo en 3D (WebGL2).
+- `modelo.js`: generado por `scripts/modelo.mjs` (cuerpo, huesos y músculos). La cabecera de ese programa dice cómo rehacerlo.
+- `scripts/una-pagina.js`: junta la app en un solo archivo HTML, para enseñarla sin publicarla.
+- `sw.js`: generado. Tras cambiar cualquier archivo, `node scripts/version.js`; si no, el móvil seguiría con la versión anterior (lo comprueba un test).
+
+Tests: `node --test`.
+
+## Supuestos
+
+- La Fase 2 empieza tras dos semanas seguidas de 3 sesiones, contando desde el 4 de enero de 2027.
+- «+1 ronda por semana» cuenta desde la primera semana de la Fase 2.
+- La 3ª serie de elevaciones aparece sola tras 2 semanas sin molestias de hombro (la app lo pregunta en la sesión siguiente).
+
+## Créditos
+
+- Cuerpo y esqueleto: [MakeHuman](http://www.makehumancommunity.org) (CC0).
+- Mapa de músculos: [Z-Anatomy](https://www.z-anatomy.com) / BodyParts3D, © The Database Center for Life Science, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es), a través de [ecorche-body](https://www.npmjs.com/package/ecorche-body). Modificado: músculos agrupados y malla simplificada. `modelo.js` se comparte con esa misma licencia.
+- Letra: Barlow (OFL, `fuentes/OFL.txt`).

@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert'),fs=require('fs'),{huella,lista}=require('../scripts/version.js'),R=__dirname+'/../';
+test('index.html carga todos los programas de la app',()=>{const h=fs.readFileSync(R+'index.html','utf8');for(const f of lista().filter(f=>/^[a-z]+\.js$/.test(f)))assert(h.includes(`src="${f}"`),f)});
+test('sw.js guarda todos los archivos y su versión está al día (node scripts/version.js)',()=>{const s=fs.readFileSync(R+'sw.js','utf8');assert(s.includes(`'rutina-gym-${huella()}'`),'ejecuta node scripts/version.js');for(const f of lista())assert(s.includes(`"${f}"`),f)});
