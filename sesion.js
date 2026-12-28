@@ -13,6 +13,8 @@ const minutos=(s,ahora)=>Math.max(1,Math.round(((s.tu??ahora)-s.t0-(s.parado||0)
 const abreDescanso=(vueltas,id,log)=>{const v=vueltas.findIndex(g=>g.some(q=>q.id===id));return vueltas[v].every(q=>log[q.id])&&vueltas.some((g,i)=>i!==v&&g.some(q=>!log[q.id]))};
 // Rondas de hoy: una más que lo mejor hecho en semanas anteriores ese mismo día, entre las de partida y el tope
 const rondas=(B,hist,d,hoy)=>Math.min(B.max,Math.max(B.ron,...hist.filter(s=>s.d===d&&lunes(s.f)<lunes(hoy)).map(s=>(parseInt(s.cardio)||0)+1)));
+// ¿Hay algo en marcha que una recarga cortaría? `otro`: la serie que se está corrigiendo; `quieto`: ms desde el último toque
+const ocupado=(s,otro,quieto)=>!!s&&!s.pausa&&(!!s.desc||!!s.car&&!s.car.pausa||!!otro||Object.values(s.esc).some(L=>L.fin)||quieto<2e3);
 const esTercera=g=>g.every(q=>q.s>1);
 const hombroMal=hist=>hist.at(-1)?.hombro===true;
 // Con el hombro molesto no se añaden series de press: la 3ª se queda fuera esa sesión.
@@ -58,4 +60,4 @@ function leeCopia(t){let n;try{n=JSON.parse(t)}catch{return null}
   if(!ids.every(k=>x(k)&&serie(s.log[k]))||!Object.keys(s.cambio).every(k=>x(k)?.alt?.[s.cambio[k]]?.e)||!Object.keys(s.fuera).every(k=>x(k)&&Array.isArray(s.fuera[k])&&s.fuera[k].every(v=>ent(v,0,9))))return null;
   ses={d:s.d,corta:!!s.corta,orden:s.orden,cambio:s.cambio,fuera:s.fuera,log:Object.fromEntries(ids.map(k=>[k,limpia(s.log[k])])),prep:[0,1,2,3].filter(i=>Array.isArray(s.prep)&&s.prep.includes(i)),vuelta:{},esc:{},hombro:!!s.hombro,t0:s.t0,...Object.fromEntries(['tu','tp','parado'].filter(k=>Number.isFinite(s[k])).map(k=>[k,s[k]])),pag:0,desc:null,cardio:s.cardio||null,pausa:true}}
  return{hist,kg:n.kg,ses}}
-if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,leeCopia};
+if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,ocupado,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,leeCopia};
