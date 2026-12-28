@@ -163,18 +163,11 @@ const cortaDescanso=()=>{const s=D.ses,d=s.desc;if(!d)return;s.desc=null;s.vuelt
 const deBloque=(id,b)=>id.split('-')[0]===String(b);
 const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b)};
 
-// ---- figuras: en cada fotograma se dibujan solo las que se ven
-let vista3d=null;const puede=(()=>{try{return Motor.arranca()}catch(e){console.error(e);return false}})();
-if(!puede)document.documentElement.classList.add('sin3d');
-const t0=performance.now();
-function dibuja(cv,t,gira){const W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh)return;const k=Math.min(devicePixelRatio||1,cv.closest('.g4')?2:2.5),w=Math.round(W*k),h=Math.round(Hh*k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- const id=cv.dataset.g,zona=cv.dataset.zona,dcha=!!zona,z={dcha:.56,tercio:.36}[zona]||.96;const cam={...encuadre(id,W*z/Hh)};if(dcha)cam.dx=-(1-z)*.98;if(gira){cam.gira+=gira;cam.luz=(cam.luz??-.62)}
- Motor.pinta(cv,escena(id,t),cam)}
-let previa=0;
-function bucle(n){requestAnimationFrame(bucle);if(!puede||document.hidden)return;const t=(n-t0)/1000;
- if(!$('#hoja').hidden){if(vista3d?.isConnected)dibuja(vista3d,t,vista3d.gira);return}
- const r=$('.rail'),x=r?r.scrollLeft/r.clientWidth:0,cs=r?[...r.children].filter((_,i)=>Math.abs(i-x)<.98).flatMap(p=>[...p.querySelectorAll('canvas')]):$$('.di canvas');
- if(cs.length>3&&n-previa<30)return;previa=n;for(const c of cs){if(quieto.matches){if(c.pintada===c.clientHeight+c.dataset.g)continue;c.pintada=c.clientHeight+c.dataset.g}dibuja(c,quieto.matches?ciclo(c.dataset.g)*.3:t)}}
+// ---- figuras: en cada fotograma se mueven solo las que se ven
+let grande=null;
+function bucle(){requestAnimationFrame(bucle);if(document.hidden)return;
+ const r=$('.rail'),x=r?r.scrollLeft/r.clientWidth:0,abierta=!$('#hoja').hidden;
+ Figuras.cuadro(abierta?(grande?.isConnected?[grande]:[]):r?[...r.children].filter((_,i)=>Math.abs(i-x)<.98).flatMap(p=>[...p.querySelectorAll('canvas')]):$$('.di canvas'),quieto.matches)}
 
 const hoja=(t,h,full)=>{const c=$('#hojaC');$('#hoja').className=app.className.split(' ')[1]||'';c.className=full?'full':'';c.innerHTML=`<header><h2>${t}</h2><button data-a="cierra">Cerrar</button></header>${h}`;c.scrollTop=0;$('#hoja').hidden=false;c.querySelector('[data-a=cierra]').focus({preventScroll:true})},cierra=()=>$('#hoja').hidden=true;
 $('#tapa').onclick=cierra;addEventListener('keydown',e=>{if(e.key==='Escape')cierra()});
@@ -190,7 +183,7 @@ const apunta=(id,r)=>{const s=D.ses,{p,q}=busca(id),e=q.x.e,nueva=!s.log[id],v=p
 // Una escalera a medias cuenta con los peldaños que se hicieron
 const cortaEscalera=q=>{const s=D.ses,L=s.esc[q.id];if(!L?.n||s.log[q.id])return;s.log[q.id]={e:q.x.e,s:0,kg:kgDe(q.x.e),reps:[0,3,7,12,18][L.n],rir:null,esc:1};L.fin=0};
 const conPeso=(id,r)=>{const e=busca(id).q.x.e;if(!D.ses.log[id]&&EX[e].w&&!EX[e].libre&&D.kg[e]===undefined)pideKg(e,()=>apunta(id,r));else apunta(id,r)};
-const FUENTE='<p class="s">Figura 3D. Cuerpo: MakeHuman (CC0). Mapa de músculos: <a href="https://www.z-anatomy.com" rel="noopener">Z-Anatomy</a> / BodyParts3D (CC BY-SA 4.0), a través de <a href="https://www.npmjs.com/package/ecorche-body" rel="noopener">ecorche-body</a>.</p>';
+const FUENTE='<p class="s">Figura: cuerpo de MakeHuman (CC0). Mapa de músculos: <a href="https://www.z-anatomy.com" rel="noopener">Z-Anatomy</a> / BodyParts3D (CC BY-SA 4.0), a través de <a href="https://www.npmjs.com/package/ecorche-body" rel="noopener">ecorche-body</a>.</p>';
 const texto=async i=>{let t=document.getElementById('rutina')?.textContent;try{t??=await(await fetch('rutina.txt')).text()}catch{return'<p>No se ha podido leer la rutina.</p>'}
  const e=x=>x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),sec=t.split(/^#####.*#####$/m)[i+1].trim().split('\n');let o='',ul=0;
  for(const l of sec){const li=/^(- |\d\. (?![A-ZÁÉÍÓÚ]{3}))/.test(l);if(ul&&!li){o+='</ul>';ul=0}if(li){if(!ul){o+='<ul>';ul=1}o+=`<li>${e(l.replace(/^- /,''))}</li>`}else if(/^(\d\. )?[A-ZÁÉÍÓÚ]{3}[^:]*$/.test(l))o+=`<h3>${e(l)}</h3>`;else if(l)o+=`<p>${e(l)}</p>`}return o+(ul?'</ul>':'')};
@@ -226,10 +219,10 @@ const act={
  pausa(){const c=D.ses.car;if(c.pausa){c.t0+=Date.now()-c.pausa;c.pausa=0}else c.pausa=Date.now();guarda();repinta(pag().b)},
  salta(){const s=D.ses,p=pag(),c=s.car;if(p.k==='cont')return act.acabaCardio();const{T,t,i}=donde(p);if(T[i]?.[2])c.saltadas=(c.saltadas||0)+1;let a=0;for(const x of T){a+=x[0];if(a>t+.05)break}c.t0-=(a-t)*1000;guarda();tic()},
  acabaCardio(){cierraCardio();guarda();repinta(pag().b)},
- // la ficha: la figura en grande, que se gira con el dedo, y qué hacer si está ocupado o molesta
+ // la ficha: la figura en grande y qué hacer si está ocupado o molesta
  ver(_,b){const s=D.ses,p=pag(),e=p.ej.find(q=>q.i===+b.dataset.ej),x=e.x,O=DAYS[s.d].b[p.b].x[x.i],k=p.b+'-'+x.i,ss=s.orden.slice(s.orden.indexOf(p.b)+1).some(q=>DAYS[s.d].b[q].k==='ss');
-  hoja(EX[x.e].n,`<div class="g3">${figura(EX[x.e].g,EX[x.e].n)}<span>Gírala con el dedo</span></div><p>${x.cue}</p>${p.B.nota&&!(s.hombro&&p.B.nota===TERCERA)?`<p>${p.B.nota}</p>`:''}${O.alt?'<h3>Está ocupado</h3>':''}${(O.alt||[]).map((a,i)=>`${a.tarde?(ss?`<button class="op" data-a="tarde">${a.t}<br><b>Dejar esta superserie para después</b></button>`:`<p>${a.t} Ya es la última: espera o para este ejercicio.</p>`):`<button class="op" data-a="cambia" data-v="${i}" data-k="${k}">${a.t}<br><b>${x.cambiado?'Volver al ejercicio original':'Cambiarlo hoy'}</b></button>`}`).join('')}<h3>Me molesta</h3><div class="tx"><ul>${DOLOR.map(d=>`<li>${d}</li>`).join('')}</ul></div><button class="op" data-a="fuera" data-k="${k}"><b>Parar este ejercicio hoy</b></button>`,1);
-  vista3d=$('.g3 canvas');vista3d.gira=0;let x0=null,g0=0;vista3d.onpointerdown=ev=>{x0=ev.clientX;g0=vista3d.gira;vista3d.setPointerCapture(ev.pointerId)};vista3d.onpointermove=ev=>{if(x0!==null)vista3d.gira=g0-(ev.clientX-x0)*.011};vista3d.onpointerup=vista3d.onpointercancel=()=>x0=null},
+  hoja(EX[x.e].n,`<div class="g3">${figura(EX[x.e].g,EX[x.e].n)}</div><p>${x.cue}</p>${p.B.nota&&!(s.hombro&&p.B.nota===TERCERA)?`<p>${p.B.nota}</p>`:''}${O.alt?'<h3>Está ocupado</h3>':''}${(O.alt||[]).map((a,i)=>`${a.tarde?(ss?`<button class="op" data-a="tarde">${a.t}<br><b>Dejar esta superserie para después</b></button>`:`<p>${a.t} Ya es la última: espera o para este ejercicio.</p>`):`<button class="op" data-a="cambia" data-v="${i}" data-k="${k}">${a.t}<br><b>${x.cambiado?'Volver al ejercicio original':'Cambiarlo hoy'}</b></button>`}`).join('')}<h3>Me molesta</h3><div class="tx"><ul>${DOLOR.map(d=>`<li>${d}</li>`).join('')}</ul></div><button class="op" data-a="fuera" data-k="${k}"><b>Parar este ejercicio hoy</b></button>`,1);
+  grande=$('.g3 canvas')},
  cambia(v,b){const k=b.dataset.k,s=D.ses,c=s.cambio;if(c[k]===undefined)c[k]=v;else delete c[k];cierra();guarda();repinta(pag().b)},
  tarde(){const s=D.ses,b=pag().b,i=s.orden.indexOf(b),j=s.orden.findIndex((q,n)=>n>i&&DAYS[s.d].b[q].k==='ss');[s.orden[i],s.orden[j]]=[s.orden[j],s.orden[i]];cierra();cortaDescanso();guarda();entreno()},
  fuera(_,b){const s=D.ses,k=b.dataset.k,p=pag(),e=p.ej.find(q=>p.b+'-'+q.i===k);const antes=pendiente(s,p);if(p.k==='lad')cortaEscalera(e.pasos[0]);const algo=p.vueltas[antes].some(q=>s.log[q.id]);
@@ -258,5 +251,7 @@ if('serviceWorker'in navigator&&location.hostname.endsWith('github.io')){const w
  // versión nueva: se busca al abrir y al volver a la app, y se carga sola si no hay un entreno en pantalla
  w.addEventListener('controllerchange',()=>{versionNueva=habia;recarga()});
  w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
-reposa();pinta();requestAnimationFrame(bucle);
+reposa();pinta();bucle();
+// Los vídeos se dejan guardados mientras la app está abierta; si se corta la conexión, sigue la próxima vez
+if('caches'in window&&!document.getElementById('rutina')){const g=()=>document.hidden||Figuras.guardaTodas();setTimeout(g,3000);addEventListener('online',g);document.addEventListener('visibilitychange',g)}
 }
