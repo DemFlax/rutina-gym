@@ -7,6 +7,12 @@ const enSemana=(hist,w)=>hist.filter(s=>semana(s.f)===w);
 // La Fase 2 empieza tras dos semanas seguidas con las 3 sesiones, contando desde la semana 1.
 function fase(hist,hoy){const w=semana(hoy);for(let i=1;i+2<=w;i++)if(enSemana(hist,i).length>=3&&enSemana(hist,i+1).length>=3)return{fase:2,n:w-i-1,semana:w};return{fase:1,n:0,semana:w}}
 const toca=hist=>hist.length?(hist.at(-1).d+1)%3:0;
+// Fecha de la última vez que se hizo un día, o null
+const ultimoDia=(hist,d)=>hist.filter(s=>s.d===d).at(-1)?.f??null;
+// Minutos de la sesión: hasta lo último que se apuntó (`tu`), no hasta que se guarda
+const minutos=(s,ahora)=>Math.max(1,Math.round(((s.tu??ahora)-s.t0)/6e4));
+// ¿Apuntar la serie `id` pone en marcha el descanso? Solo si cierra su vuelta y en la siguiente queda algo por hacer.
+const abreDescanso=(vueltas,id,log)=>{const v=vueltas.findIndex(g=>g.some(q=>q.id===id));return vueltas[v].every(q=>log[q.id])&&!!vueltas[v+1]?.some(q=>!log[q.id])};
 const rondas=(B,f)=>Math.min(B.max,B.ron+f.n);
 const hombroMal=hist=>hist.at(-1)?.hombro===true;
 function hombro3(hist,hoy){const n=num(hoy);return hist.some(s=>s.hombro===false&&n-num(s.f)>=14)&&!hist.some(s=>s.hombro===true&&n-num(s.f)<14)}
@@ -51,6 +57,6 @@ function leeCopia(t){let n;try{n=JSON.parse(t)}catch{return null}
   if(!B||!Array.isArray(s.orden)||[...s.orden].sort((a,b)=>a-b).join()!==B.map((_,i)=>i).join()||!obj(s.log)||!obj(s.cambio)||!obj(s.fuera)||!Number.isFinite(s.t0)||!car(s.cardio))return null;
   const x=k=>{const[b,i]=k.split('-');return B[b]?.x?.[i]},ids=Object.keys(s.log);
   if(!ids.every(k=>x(k)&&serie(s.log[k]))||!Object.keys(s.cambio).every(k=>x(k)?.alt?.[s.cambio[k]]?.e)||!Object.keys(s.fuera).every(k=>x(k)&&Array.isArray(s.fuera[k])&&s.fuera[k].every(v=>ent(v,0,9))))return null;
-  ses={d:s.d,corta:!!s.corta,orden:s.orden,cambio:s.cambio,fuera:s.fuera,log:Object.fromEntries(ids.map(k=>[k,limpia(s.log[k])])),prep:[0,1,2,3].filter(i=>Array.isArray(s.prep)&&s.prep.includes(i)),vuelta:{},esc:{},fase:s.fase===2?2:1,n:ent(s.n,0,999)?s.n:0,hombro:!!s.hombro,lat3:!!s.lat3,t0:s.t0,pag:0,desc:null,cardio:s.cardio||null,pausa:true}}
+  ses={d:s.d,corta:!!s.corta,orden:s.orden,cambio:s.cambio,fuera:s.fuera,log:Object.fromEntries(ids.map(k=>[k,limpia(s.log[k])])),prep:[0,1,2,3].filter(i=>Array.isArray(s.prep)&&s.prep.includes(i)),vuelta:{},esc:{},fase:s.fase===2?2:1,n:ent(s.n,0,999)?s.n:0,hombro:!!s.hombro,lat3:!!s.lat3,t0:s.t0,...(Number.isFinite(s.tu)?{tu:s.tu}:{}),pag:0,desc:null,cardio:s.cardio||null,pausa:true}}
  return{hist,kg:n.kg,ses,ver2:dia(n.ver2)?n.ver2:!!n.ver2}}
-if(typeof module!=='undefined')module.exports={fecha,semana,fase,toca,rondas,hombroMal,hombro3,pasos,rir,tramos,subir,ultima,cumplidas,leeCopia};
+if(typeof module!=='undefined')module.exports={fecha,semana,fase,toca,rondas,hombroMal,hombro3,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,leeCopia};
