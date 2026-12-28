@@ -119,18 +119,23 @@ function final(){const s=D.ses,n=Object.values(s.log),k=[...new Set(n.map(l=>l.e
 function entreno(){avance=null;const s=D.ses,P=paginas(s);s.pag=Math.min(s.pag,P.length-1);app.className='en d'+DAYS[s.d].l;
  app.innerHTML=`<nav class="top"><button class="tb" data-a="sal"><span aria-hidden="true">‹</span> Inicio</button><button class="tb" data-a="lista"><span class="pts">${P.map(p=>p.k==='fin'?'':'<i></i>').join('')}</span>Ver todo</button><div class="pes">${P.map((p,i)=>`<button data-a="pagina" data-v="${i}"><i role="img" aria-label="Hecho">✓</i><span><b>${p.B?pestana(p.B):p.n}</b><small></small></span><u></u></button>`).join('')}</div></nav>
  <div class="rail" tabindex="-1">${P.map(p=>`<section class="pg1 k-${p.k}" data-b="${p.b}" aria-label="${p.n}">${pagina(p)}</section>`).join('')}</div><footer class="dk"></footer>`;
- const r=$('.rail');r.scrollLeft=s.pag*r.clientWidth;r.addEventListener('scroll',alDeslizar,{passive:true});centrada=-1;marcas()}
+ const r=$('.rail');r.scrollTop=s.pag*r.clientHeight;r.addEventListener('scroll',alDeslizar,{passive:true});centrada=-1;marcas()}
 // Deja en el centro la pestaña del bloque en el que estás. Solo al cambiar de bloque: si no, se movería mientras la deslizas
 let centrada=-1;
 function centra(i){if(i===centrada)return;const t=$('.pes'),b=t.children[i];t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:centrada<0||quieto.matches?'instant':'smooth'});centrada=i}
-function alDeslizar(){const r=$('.rail'),i=Math.round(r.scrollLeft/r.clientWidth);if(D.ses&&i!==D.ses.pag&&i>=0){const b=otro?.split('-')[0];D.ses.pag=i;otro=null;guarda();if(b)repinta(b);const p=pag();if(p.k==='fin')repinta('fin');marcas()}}
-const irA=(i,suave=true)=>{const r=$('.rail'),n=r.children.length;i=Math.max(0,Math.min(n-1,i));r.scrollTo({left:i*r.clientWidth,behavior:suave&&!quieto.matches?'smooth':'instant'})};
-const recoloca=()=>{const r=$('.rail');if(r){r.scrollLeft=D.ses.pag*r.clientWidth;centrada=-1;centra(D.ses.pag)}};
+function alDeslizar(){const r=$('.rail'),i=Math.round(r.scrollTop/r.clientHeight);if(D.ses&&i!==D.ses.pag&&i>=0){const b=otro?.split('-')[0];D.ses.pag=i;otro=null;guarda();if(b)repinta(b);const p=pag();if(p.k==='fin')repinta('fin');marcas()}}
+const irA=(i,suave=true)=>{const r=$('.rail'),n=r.children.length;i=Math.max(0,Math.min(n-1,i));r.scrollTo({top:i*r.clientHeight,behavior:suave&&!quieto.matches?'smooth':'instant'})};
+const recoloca=()=>{const r=$('.rail');if(r){r.scrollTop=D.ses.pag*r.clientHeight;centrada=-1;centra(D.ses.pag)}};
 // Al abrir con un entreno a medias, la letra llega después de pintar y cambia el ancho de las pestañas
 addEventListener('resize',recoloca);document.fonts.addEventListener('loadingdone',recoloca);
+// El pulgar suele empezar en el pie, fuera del carril: ahí el gesto también cambia de bloque. No si la pantalla no cabe y se está desplazando entera (móvil tumbado).
+let dedo=null;app.addEventListener('touchstart',e=>{const t=e.touches[0];dedo=e.touches.length===1&&e.target.closest('.en .dk')&&document.documentElement.scrollHeight<=innerHeight?[t.clientX,t.clientY]:null},{passive:true});
+app.addEventListener('touchcancel',()=>dedo=null);
+app.addEventListener('touchend',e=>{if(!dedo)return;const t=e.changedTouches[0],n=gesto(t.clientX-dedo[0],t.clientY-dedo[1]);dedo=null;if(n)irA(D.ses.pag+n)});
 // Repinta una página entera, o solo los mandos si los ejercicios son los mismos (así la figura no parpadea)
 function repinta(b){const el=$(`.pg1[data-b="${b}"]`),p=paginas(D.ses).find(q=>String(q.b)===String(b));if(!el||!p)return;
  const c=[...el.querySelectorAll('.ej[data-ej]')];if(p.vueltas&&!enDescanso(p)&&c.length===p.ej.length&&p.ej.every((e,i)=>c[i].querySelector('canvas').dataset.g===EX[e.x.e].g)){p.ej.forEach((e,i)=>{c[i].querySelector('.ct').innerHTML=mandos(p,e);c[i].querySelector('.sr').innerHTML=series(p,e)})}else el.innerHTML=pagina(p);marcas()}
+const FLECHA='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>';
 function marcas(){const s=D.ses,P=paginas(s),i=Math.min(s.pag,P.length-1),p=P[i],sig=P[i+1];
  $$('.pes button').forEach((b,j)=>{const q=P[j];if(!q)return;const h=q.k==='fin'?0:hecho(q),d=$$('.pts i')[j];b.className=(j===i?'cu':'')+(h>=1?' ok':'');if(d)d.className=b.className;
   if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.querySelector('small').textContent=j===i?detalle(q):'';b.querySelector('u').style.width=h*100+'%'});centra(i);
@@ -139,12 +144,12 @@ function marcas(){const s=D.ses,P=paginas(s),i=Math.min(s.pag,P.length-1),p=P[i]
  if(p.vueltas&&enDescanso(p))m=`<button class="go" data-a="saltaDescanso">Empezar ${sigue(p)}</button>`;
  else if(s.desc)m=`<button class="ds" data-a="verDescanso"><b class="n cT"></b><span>Descansando. Toca para volver</span><u class="cB"></u></button>`;
  else if(c)m=`<button class="ds" data-a="pagina" data-v="${P.findIndex(q=>q.k==='int'||q.k==='cont')}"><b id="cT" class="n"></b><span>Cardio en marcha. Volver</span></button>`;
- else if(p.k==='fin')m='<span class="es1">Desliza para volver a cualquier bloque</span>';
+ else if(p.k==='fin')m='<span class="es1">Desliza hacia abajo para volver a cualquier bloque</span>';
  else if(p.k==='prep'&&hecho(p)<1)m='<button class="go" data-a="prepHecha">Preparación hecha</button>';
  else if(hecho(p)>=1&&!s.car){const q=siguienteBloque(P,p.b,hecho);m=`<button class="go" data-a="pagina" data-v="${P.indexOf(q)}">Siguiente: ${q.k==='fin'?'terminar':min1(q.n)}</button>`}
  else if(p.vueltas)m=guia(p);
  else m=`<span class="es1">${s.car?'Puedes deslizar: el tiempo sigue':'Pulsa Empezar cuando estés en la máquina'}</span>`;
- $('.dk').innerHTML=`<button class="fl" data-a="pagina" data-v="${i-1}" ${i?'':'disabled'} aria-label="Bloque anterior">‹</button>${m}<button class="fl" data-a="pagina" data-v="${i+1}" ${sig?'':'disabled'} aria-label="Bloque siguiente">›</button>`;tic()}
+ $('.dk').innerHTML=`<button class="fl" data-a="pagina" data-v="${i-1}" ${i?'':'disabled'} aria-label="Bloque anterior">${FLECHA}</button>${m}<button class="fl" data-a="pagina" data-v="${i+1}" ${sig?'':'disabled'} aria-label="Bloque siguiente">${FLECHA}</button>`;tic()}
 // Una sesión sin tocar en 3 horas se da por parada: al volver sale la elección de rutina, con ella a medias
 let versionNueva=false;const REPOSO=3*3600e3;
 const reposa=()=>{const s=D.ses;if(!s||s.pausa)return false;const u=Math.max(s.tu??s.t0,s.car?.visto||0);if(Date.now()-u<REPOSO)return false;s.pausa=true;s.tp=u;if(s.car&&!s.car.pausa)s.car.pausa=Math.max(u,s.car.t0);duerme();guarda();return true};
@@ -196,7 +201,7 @@ function dibuja(cv,t,gira){const W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh)
 let previa=0;
 function bucle(n){requestAnimationFrame(bucle);if(!puede||document.hidden)return;const t=(n-t0)/1000;
  if(!$('#hoja').hidden){if(vista3d?.isConnected)dibuja(vista3d,t,vista3d.gira);return}
- const r=$('.rail'),x=r?r.scrollLeft/r.clientWidth:0,cs=r?[...r.children].filter((_,i)=>Math.abs(i-x)<.98).flatMap(p=>[...p.querySelectorAll('canvas')]):$$('.di canvas');
+ const r=$('.rail'),x=r?r.scrollTop/r.clientHeight:0,cs=r?[...r.children].filter((_,i)=>Math.abs(i-x)<.98).flatMap(p=>[...p.querySelectorAll('canvas')]):$$('.di canvas');
  if(cs.length>3&&n-previa<30)return;previa=n;for(const c of cs){if(quieto.matches){if(c.pintada===c.clientHeight+c.dataset.g)continue;c.pintada=c.clientHeight+c.dataset.g}dibuja(c,quieto.matches?ciclo(c.dataset.g)*.3:t)}}
 
 const hoja=(t,h,full)=>{const c=$('#hojaC');$('#hoja').className=app.className.split(' ')[1]||'';c.className=full?'full':'';c.innerHTML=`<header><h2>${t}</h2><button data-a="cierra">Cerrar</button></header>${h}`;c.scrollTop=0;$('#hoja').hidden=false;c.querySelector('[data-a=cierra]').focus({preventScroll:true})},cierra=()=>$('#hoja').hidden=true;
@@ -277,7 +282,7 @@ const act={
   D=n;if(D.ses)for(const p of paginas(D.ses))if(p.vueltas)D.ses.vuelta[p.b]=pendiente(D.ses,p);guarda();cierra();pinta()},
  cierra(){pend=null;cierra();if(!D.ses||D.ses.pausa)inicio()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(D.ses||b.dataset.a==='elige')prepara();act[b.dataset.a](b.dataset.v===undefined?undefined:+b.dataset.v,b)});
-addEventListener('keydown',e=>{if(D.ses&&!D.ses.pausa&&$('#hoja').hidden&&/^Arrow(Left|Right)$/.test(e.key))irA(D.ses.pag+(e.key==='ArrowRight'?1:-1))});
+addEventListener('keydown',e=>{if(D.ses&&!D.ses.pausa&&$('#hoja').hidden&&/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();irA(D.ses.pag+(e.key==='ArrowDown'?1:-1))}});
 if('serviceWorker'in navigator&&location.hostname.endsWith('github.io')){const w=navigator.serviceWorker,habia=!!w.controller;
  // versión nueva: se busca al abrir y al volver a la app, y se carga sola en cuanto no interrumpe (`recarga`)
  w.addEventListener('controllerchange',()=>{versionNueva=habia;recarga()});
