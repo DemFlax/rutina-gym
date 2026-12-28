@@ -17,7 +17,7 @@ Entrena siempre desde el icono: Safari y la app instalada no comparten los datos
 - `rutina.txt`: el texto original de la rutina. Es la fuente: se muestra tal cual en «Ver la rutina».
 - `datos.js`: la misma rutina en datos. `test/comprobar.js` falla si un texto o una dosis no coincide con `rutina.txt`.
 - `sesion.js`: reglas (rotación, series, rondas, cuándo subir peso), sin pantalla.
-- `app.js`, `estilos.css`: la pantalla. Cada bloque es una página que se desliza y una pestaña con su nombre en la barra de arriba; los dos ejercicios de una superserie van en la misma.
+- `app.js`, `estilos.css`: la pantalla. Cada bloque es una página, que se pasa deslizando en vertical, y una pestaña con su nombre en la barra de arriba; los dos ejercicios de una superserie van en la misma.
 - `figuras/`: un vídeo corto en bucle por movimiento (26), ya calculado. Arriba lleva el color y abajo la transparencia, para que la misma figura valga sobre el fondo de cada día. El `.webp` es su primer cuadro: se ve mientras carga el vídeo, si falta o si el móvil pide menos movimiento. `cajas.json`: el hueco que ocupa cada figura. `lista.js`: generado.
 - `figuras.js`: reproduce y coloca las figuras, y guarda los 26 vídeos en el móvil la primera vez (unos 10 MB) para usarlos sin cobertura. Una versión nueva solo descarga los que cambian.
 - `figura3d/`: de dónde salen los vídeos. Su README explica cómo rehacer uno.
@@ -29,7 +29,8 @@ Tests: `node --test`.
 ## Supuestos
 
 - «+1 ronda por semana»: la app propone una más que lo mejor hecho ese mismo día (A o B) en semanas anteriores, de lunes a domingo. Un día malo no hace retroceder.
-- El descanso arranca al cerrar cada vuelta (o cada serie, si el ejercicio va solo), nunca entre los dos ejercicios de una superserie. Al cambiar de bloque no hay descanso cronometrado, porque la rutina no lo indica.
+- El descanso arranca al cerrar cada vuelta (o cada serie, si el ejercicio va solo), nunca entre los dos ejercicios de una superserie. Al acabar un bloque también hay descanso antes del siguiente. La rutina no dice cuánto, así que dura lo que ya descansa el bloque que acaba: 75–90 s tras una superserie, 30–45 s tras potencia, 45–60 s tras brazos en superserie y 90 s tras las escaleras. Antes del cardio no hay, porque empieza andando.
+- Al acabar un bloque la app pasa sola al siguiente sin hacer: al terminar el descanso o, si no lo hay (preparación, antes del cardio, al final), en un segundo. Espera tres si sigues tocando y hasta ocho si falta decir cuántas repeticiones más te salían. Si corriges una serie, se queda donde está.
 - Si el hombro molestó tras la última sesión (la app lo pregunta en la siguiente), el press inclinado se queda en 2 series ese día, por la regla «no añadir series de press».
 
 ## Créditos
