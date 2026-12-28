@@ -138,7 +138,9 @@ function marcas(){const s=D.ses,P=paginas(s),i=Math.min(s.pag,P.length-1),p=P[i]
 // Una sesión sin tocar en 3 horas se da por parada: al volver sale la elección de rutina, con ella a medias
 let versionNueva=false;const REPOSO=3*3600e3;
 const reposa=()=>{const s=D.ses;if(!s||s.pausa)return false;const u=Math.max(s.tu??s.t0,s.car?.visto||0);if(Date.now()-u<REPOSO)return false;s.pausa=true;s.tp=u;if(s.car&&!s.car.pausa)s.car.pausa=Math.max(u,s.car.t0);duerme();guarda();return true};
-const recarga=()=>{if(versionNueva&&(!D.ses||D.ses.pausa)&&$('#hoja').hidden)location.reload()};
+// La versión nueva se carga también con un entreno abierto (todo está guardado), pero nunca en un descanso, con un reloj en marcha o justo al tocar o al sonar el aviso.
+let tocado=0;addEventListener('pointerdown',()=>tocado=Date.now(),true);
+const recarga=()=>{if(versionNueva&&!fallo&&(D.ses||!corta)&&$('#hoja').hidden&&!ocupado(D.ses,otro,Date.now()-tocado)){versionNueva=false;location.reload()}};
 const pinta=()=>{if(!D.ses||D.ses.pausa){inicio();recarga()}else entreno()};
 
 // ---- relojes
@@ -152,7 +154,7 @@ function tic(){const s=D.ses;if(!s||s.pausa)return;if(reposa()){cierra();return 
   if(i!==tramo)return repinta(p.b);const cT=$('#cT');if(cT)cT.textContent=mmss(p.k==='cont'?Math.floor(t):Math.ceil(a+T[i][0]-t));
   const r=$('#reloj');if(!r)return;if(p.k==='cont'){r.textContent=mmss(Math.floor(t));$('#ya').innerHTML=t>=p.B.ok?'<span class="up">Ya vale, hasta 20 min</span>':t>=p.B.min?'Mínimo de día malo cumplido':'Objetivo: 15–20 min'}else{r.textContent=mmss(Math.ceil(a+T[i][0]-t));$('#ya').textContent=`Quedan ${Math.ceil((T.reduce((x,y)=>x+y[0],0)-t)/60)} min`}
   $$('.tl b')[i].style.width=(t-a)/T[i][0]*100+'%'}}
-setInterval(tic,250);
+setInterval(()=>{tic();recarga()},250);
 // Aviso sonoro del descanso. iOS solo deja sonar tras un toque; `ambient`: se mezcla con la música en vez de cortarla.
 let audio=null;const prepara=()=>{try{if(navigator.audioSession)navigator.audioSession.type='ambient';audio||=new AudioContext;if(audio.state!=='running')audio.resume().catch(()=>{})}catch{}};
 const pita=n=>{if(audio?.state!=='running')return;for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.28;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.22)}};
@@ -161,7 +163,7 @@ const cierraCardio=()=>{const s=D.ses,p=paginas(s).find(q=>q.k==='int'||q.k==='c
 // Un descanso que se corta porque empieza otra cosa deja su bloque en la vuelta siguiente
 const cortaDescanso=()=>{const s=D.ses,d=s.desc;if(!d)return;s.desc=null;s.vuelta[d.b]=d.v;repinta(d.b)};
 const deBloque=(id,b)=>id.split('-')[0]===String(b);
-const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b)};
+const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;tocado=Date.now();if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b)};
 
 // ---- figuras: en cada fotograma se mueven solo las que se ven
 let grande=null;
@@ -248,7 +250,7 @@ const act={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(D.ses||b.dataset.a==='elige')prepara();act[b.dataset.a](b.dataset.v===undefined?undefined:+b.dataset.v,b)});
 addEventListener('keydown',e=>{if(D.ses&&!D.ses.pausa&&$('#hoja').hidden&&/^Arrow(Left|Right)$/.test(e.key))irA(D.ses.pag+(e.key==='ArrowRight'?1:-1))});
 if('serviceWorker'in navigator&&location.hostname.endsWith('github.io')){const w=navigator.serviceWorker,habia=!!w.controller;
- // versión nueva: se busca al abrir y al volver a la app, y se carga sola si no hay un entreno en pantalla
+ // versión nueva: se busca al abrir y al volver a la app, y se carga sola en cuanto no interrumpe (`recarga`)
  w.addEventListener('controllerchange',()=>{versionNueva=habia;recarga()});
  w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
 reposa();pinta();bucle();

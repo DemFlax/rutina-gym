@@ -8,7 +8,7 @@ App web para seguir la rutina de entrenamiento (días A, B y C) desde el móvil:
 2. Compartir → **Añadir a pantalla de inicio**.
 3. Ábrela una vez con conexión. Desde entonces funciona sin cobertura.
 
-Las versiones nuevas llegan solas: la app las descarga al abrirla y las muestra la siguiente vez. No hace falta reinstalarla, y no conviene: borrar el icono borra los datos.
+Las versiones nuevas llegan solas: la app las descarga al abrirla y se recarga en cuanto están, también con un entreno abierto, pero nunca durante un descanso o el cardio. No hace falta reinstalarla, y no conviene: borrar el icono borra los datos.
 
 Entrena siempre desde el icono: Safari y la app instalada no comparten los datos. Los datos se guardan solo en el móvil. En **Mi progreso** están las sesiones con su fecha y sus series, y una copia de seguridad para pasarlos a otro.
 

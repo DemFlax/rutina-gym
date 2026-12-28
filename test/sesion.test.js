@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert'),fs=require('fs'),vm=require('vm'),R=__dirname+'/../';
 const c=vm.createContext({});for(const f of['datos.js','sesion.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),c);
 const g=n=>vm.runInContext(n,c),igual=(a,b)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),b);
-const ses=(d,o={})=>({d,orden:g('DAYS')[d].b.map((_,i)=>i),cambio:{},fuera:{},log:{},...o});
+const ses=(d,o={})=>({d,orden:g('DAYS')[d].b.map((_,i)=>i),cambio:{},fuera:{},log:{},esc:{},...o});
 const linea=(d,o)=>g('pasos')(ses(d,o)).map(p=>p.k==='set'||p.k==='lad'?p.x.e:p.k==='rest'?p.lo+'-'+p.hi:p.k);
 const POT=['prep','levantarse','30-45','levantarse'];const ss=(a,b)=>[a,b,'75-90',a,b,'cambio'];
 test('día A: superseries sin descanso entre los dos ejercicios y la 3ª serie del press sola tras 75–90 s',()=>igual(linea(0),[...POT,...ss('goblet','remo'),'inclinado','rumano','75-90','inclinado','rumano','75-90','inclinado','cambio',...ss('jalon','laterales'),'pallof','45-60','pallof','int','fin']));
@@ -35,3 +35,5 @@ test('copia de seguridad: conserva cuándo se apuntó lo último de la sesión a
 test('copia de seguridad: una copia de cuando había fases se recupera, con su sesión a medias',()=>{const h=[{f:'2027-01-04',d:0,min:50,corta:false,cardio:'6 rondas',hombro:false,log:[{e:'inclinado',s:0,kg:10,reps:8,rir:3,de:2}]}],r=g('leeCopia')(JSON.stringify({hist:h,kg:{inclinado:10},ses:{...ses(2),fase:1,n:0,lat3:false,t0:1,prep:[0]},ver2:'2027-01-01'}));
  igual(r.hist,h);igual(r.kg,{inclinado:10});const p=g('pasos')(r.ses).filter(q=>q.k==='set').map(q=>q.x.e);assert.equal(p.filter(e=>e==='inclinado').length,3);assert(p.includes('curl'))});
 test('la 3ª serie del press no cuenta como otra vuelta de la superserie',()=>{const v=g('pasos')(ses(0)).filter(p=>p.k==='set'&&p.b===3);igual([0,1,2].map(n=>g('esTercera')(v.filter(p=>p.s===n))),[false,false,true])});
+test('versión nueva: se carga con un entreno abierto, pero nunca en un descanso, con un reloj en marcha, corrigiendo o recién tocado',()=>{const o=(x,otro=null,q=9e3)=>g('ocupado')(x&&{...ses(0),...x},otro,q);
+ assert.equal(o(null),false);assert.equal(o({}),false,'entreno abierto y quieto');assert.equal(o({pausa:true,desc:{}}),false);assert.equal(o({desc:{b:2}}),true);assert.equal(o({car:{pausa:0}}),true);assert.equal(o({car:{pausa:5}}),false);assert.equal(o({esc:{'4-0':{n:1,fin:9}}}),true);assert.equal(o({esc:{'4-0':{n:1,fin:0}}}),false);assert.equal(o({},'2-0-0'),true);assert.equal(o({},null,500),true)});
