@@ -57,6 +57,20 @@ const ultima=(hist,e,esc)=>{for(let i=hist.length-1;i>=0;i--){const l=hist[i].lo
 function subir(l,x,brazos){if(!l.length||!x.r||x.r[0]===x.r[1])return false;const de=l[0].de??2;return l.length>=de&&l.every((s,i)=>s.kg===l[0].kg&&s.kg&&s.reps>=x.r[1]&&(s.rir==null||s.rir>=(!i?3:brazos&&i===de-1?0:1)))}
 // Rondas fuertes cumplidas hasta el segundo `t`, sin contar las saltadas.
 const cumplidas=(T,t,saltadas=0)=>{let a=0,n=0;for(const x of T){a+=x[0];if(x[2]&&a<=t+.05)n++}return Math.max(0,n-saltadas)};
+// ---- marcas: lo mejor de cada serie, siempre dentro de las repeticiones de la rutina
+// La mejor vez de la serie `s` de un ejercicio, o null: manda el peso y, a igual peso, las repeticiones. Las que no llegan al mínimo no cuentan y las que pasan del máximo cuentan como el máximo.
+const rango=(x,esc)=>esc?[1,25]:x.r;
+function marca(hist,x,s,esc){const[lo,hi]=rango(x,esc);let m=null;for(const h of hist)for(const l of h.log)if(l.e===x.e&&l.s===s&&!!l.esc===!!esc&&l.reps>=lo){const kg=l.kg||0,reps=Math.min(l.reps,hi);if(!m||kg>m.kg||kg===m.kg&&reps>m.reps)m={kg,reps}}return m}
+// ¿La serie `l` supera la marca `m`? La primera vez no hay nada que superar y una escalera solo cuenta completa.
+function supera(m,l,x){const[lo,hi]=rango(x,l.esc),kg=l.kg||0;return!!m&&l.reps>=(l.esc?hi:lo)&&(kg>m.kg||kg===m.kg&&Math.min(l.reps,hi)>m.reps)}
+// ---- semanas ganadas, de lunes a domingo, desde la primera con sesiones hasta la de `hoy`. Cada una: `l`, su lunes; `n`, sus sesiones (hasta 3); `vuelta`, la primera tras una pausa, y `t`:
+// oro (3 sesiones), hoy (en marcha), comodin (mala, pero salvada: una al mes y solo si hay cuenta que salvar), parcial o blanco (sin sesiones: a partir de ahí hay pausa).
+function semanas(hist,hoy){const fin=lunes(hoy),c=new Map;for(const s of hist){const l=lunes(s.f);if(l<=fin)c.set(l,(c.get(l)||0)+1)}
+ const lista=[];let seguidas=0,pausa=false,gastado='';
+ for(let l=Math.min(fin,...c.keys());l<=fin;l+=7){const n=Math.min(3,c.get(l)||0),vuelta=pausa&&n>0,mes=new Date(l*DIA).toISOString().slice(0,7);let t;if(n)pausa=false;
+  if(n===3){t='oro';seguidas++}else if(l===fin)t='hoy';else if(seguidas&&mes!==gastado){t='comodin';gastado=mes;seguidas++}else{t=n?'parcial':'blanco';seguidas=0;pausa||=!n}
+  lista.push({l,n,t,vuelta})}
+ return{lista,seguidas,pausa}}
 // Lee una copia de seguridad. Devuelve los datos ya comprobados o null; nunca a medias.
 function leeCopia(t){let n;try{n=JSON.parse(t)}catch{return null}
  const obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o),ent=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,kg=k=>k===null||Number.isFinite(k)&&k>0,ej=e=>typeof e==='string'&&Object.hasOwn(EX,e),dia=f=>typeof f==='string'&&/^\d{4}-\d\d-\d\d$/.test(f)&&Number.isFinite(num(f)),car=c=>c==null||typeof c==='string'&&/^[\wáéíóú ]{1,30}$/.test(c);
@@ -74,4 +88,4 @@ function leeCopia(t){let n;try{n=JSON.parse(t)}catch{return null}
  return{hist,kg:n.kg,ses}}
 // Un gesto con el dedo sobre el pie: 1, al bloque siguiente (hacia arriba); -1, al anterior; 0, no es un gesto vertical claro
 const gesto=(dx,dy)=>Math.abs(dy)<40||Math.abs(dy)<1.5*Math.abs(dx)?0:dy<0?1:-1;
-if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,ocupado,pestana,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,siguienteBloque,trasBloque,esperaAvance,descansoDe,descansoTras,leeCopia,gesto};
+if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,ocupado,pestana,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,siguienteBloque,trasBloque,esperaAvance,descansoDe,descansoTras,marca,supera,semanas,leeCopia,gesto};
