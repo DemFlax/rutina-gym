@@ -53,6 +53,8 @@ const rir=p=>p.k==='lad'?'último peldaño a RIR 0–1':p.B.k==='arm'&&p.ultima?
 function tramos(B,n){const t=[[180,'Andando',0]];for(let i=0;i<n;i++)t.push([B.on,B.fuerte,1],[B.off,'Andando',0]);t.push([120,'Andando suave',0]);return t}
 // Lo apuntado la última vez en un ejercicio. Las escaleras y las series normales no se comparan entre sí.
 const ultima=(hist,e,esc)=>{for(let i=hist.length-1;i>=0;i--){const l=hist[i].log.filter(x=>x.e===e&&!!x.esc===!!esc);if(l.length)return l}return[]};
+// Lo que ha cambiado el peso de un ejercicio: el mejor del primer día y el del último, o null. Solo entre sesiones del mismo día de la rutina: en otro piden otras repeticiones o una escalera.
+function pesos(hist,e){const S=hist.map(h=>({d:h.d,kg:Math.max(0,...h.log.filter(l=>l.e===e).map(l=>l.kg||0))})).filter(x=>x.kg),u=S.at(-1);return u?{de:S.find(x=>x.d===u.d).kg,a:u.kg}:null}
 // Toca subir peso: todas las series previstas, al máximo del rango y con el RIR pedido (si no se apuntó, vale). En Brazos la última va a RIR 0–1.
 function subir(l,x,brazos){if(!l.length||!x.r||x.r[0]===x.r[1])return false;const de=l[0].de??2;return l.length>=de&&l.every((s,i)=>s.kg===l[0].kg&&s.kg&&s.reps>=x.r[1]&&(s.rir==null||s.rir>=(!i?3:brazos&&i===de-1?0:1)))}
 // Rondas fuertes cumplidas hasta el segundo `t`, sin contar las saltadas.
@@ -104,4 +106,4 @@ function leeCopia(t){let n;try{n=JSON.parse(t)}catch{return null}
  return{hist,kg:n.kg,ses}}
 // Un gesto con el dedo sobre el pie: 1, al bloque siguiente (hacia arriba); -1, al anterior; 0, no es un gesto vertical claro
 const gesto=(dx,dy)=>Math.abs(dy)<40||Math.abs(dy)<1.5*Math.abs(dx)?0:dy<0?1:-1;
-if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,ocupado,pestana,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,siguienteBloque,trasBloque,esperaAvance,descansoDe,descansoTras,kilos,mejoras,recordKilos,hito,marca,supera,semanas,leeCopia,gesto};
+if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,ocupado,pestana,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,siguienteBloque,trasBloque,esperaAvance,descansoDe,descansoTras,kilos,mejoras,recordKilos,hito,marca,supera,semanas,pesos,leeCopia,gesto};
