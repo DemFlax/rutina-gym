@@ -32,6 +32,8 @@ Tests: `node --test`.
 - El descanso arranca al cerrar cada vuelta (o cada serie, si el ejercicio va solo), nunca entre los dos ejercicios de una superserie. Al acabar un bloque también hay descanso antes del siguiente. La rutina no dice cuánto, así que dura lo que ya descansa el bloque que acaba: 75–90 s tras una superserie, 30–45 s tras potencia, 45–60 s tras brazos en superserie y 90 s tras las escaleras. Antes del cardio no hay, porque empieza andando.
 - Al acabar un bloque la app pasa sola al siguiente sin hacer: al terminar el descanso o, si no lo hay (preparación, antes del cardio, al final), en un segundo. Espera tres si sigues tocando y hasta ocho si falta decir cuántas repeticiones más te salían. Si corriges una serie, se queda donde está.
 - Si el hombro molestó tras la última sesión (la app lo pregunta en la siguiente), el press inclinado se queda en 2 series ese día, por la regla «no añadir series de press».
+- Al terminar, «kilos movidos» es peso × repeticiones: con dos mancuernas cuentan las dos y en los ejercicios por lado, los dos lados. No suman los ejercicios sin peso ni los de metros. El récord se compara con el mejor de ese mismo día (A, B o C), sin contar las sesiones de 25 min; las mejoras, con la última vez que se hizo cada ejercicio.
+- Hitos de sesiones: 3, 5, de 5 en 5 hasta 30 y luego de 10 en 10. Se cuentan las guardadas en el móvil.
 
 ## Créditos
 
