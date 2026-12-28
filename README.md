@@ -16,7 +16,7 @@ Entrena siempre desde el icono: Safari y la app instalada no comparten los datos
 
 - `rutina.txt`: el texto original de la rutina. Es la fuente: se muestra tal cual en «Ver la rutina».
 - `datos.js`: la misma rutina en datos. `test/comprobar.js` falla si un texto o una dosis no coincide con `rutina.txt`.
-- `sesion.js`: reglas (rotación, fases, series, rondas, cuándo subir peso), sin pantalla.
+- `sesion.js`: reglas (rotación, series, rondas, cuándo subir peso), sin pantalla.
 - `app.js`, `estilos.css`: la pantalla. Cada bloque es una página que se desliza; los dos ejercicios de una superserie van en la misma.
 - `movimientos.js`: los 26 movimientos, como posición del cuerpo en cada instante, con su material (banco, polea, cinta) y su cámara.
 - `cuerpo.js`: esqueleto; coloca brazos y piernas para que manos y pies lleguen a donde toca. `motor.js`: dibujo en 3D (WebGL2). En la figura, el amarillo es solo del músculo que trabaja (lo comprueba un test).
@@ -28,10 +28,9 @@ Tests: `node --test`.
 
 ## Supuestos
 
-- La Fase 2 empieza tras dos semanas seguidas de 3 sesiones, contando desde el 4 de enero de 2027.
-- «+1 ronda por semana» cuenta desde la primera semana de la Fase 2.
+- «+1 ronda por semana»: la app propone una más que lo mejor hecho ese mismo día (A o B) en semanas anteriores, de lunes a domingo. Un día malo no hace retroceder.
 - El descanso arranca al cerrar cada vuelta (o cada serie, si el ejercicio va solo), nunca entre los dos ejercicios de una superserie. Al cambiar de bloque no hay descanso cronometrado, porque la rutina no lo indica.
-- La 3ª serie de elevaciones aparece sola tras 2 semanas sin molestias de hombro (la app lo pregunta en la sesión siguiente).
+- Si el hombro molestó tras la última sesión (la app lo pregunta en la siguiente), el press inclinado se queda en 2 series ese día, por la regla «no añadir series de press».
 
 ## Créditos
 
