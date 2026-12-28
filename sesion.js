@@ -87,4 +87,6 @@ function leeCopia(t){let n;try{n=JSON.parse(t)}catch{return null}
   if(!ids.every(k=>x(k)&&serie(s.log[k]))||!Object.keys(s.cambio).every(k=>x(k)?.alt?.[s.cambio[k]]?.e)||!Object.keys(s.fuera).every(k=>x(k)&&Array.isArray(s.fuera[k])&&s.fuera[k].every(v=>ent(v,0,9))))return null;
   ses={d:s.d,corta:!!s.corta,orden:s.orden,cambio:s.cambio,fuera:s.fuera,log:Object.fromEntries(ids.map(k=>[k,limpia(s.log[k])])),prep:[0,1,2,3].filter(i=>Array.isArray(s.prep)&&s.prep.includes(i)),vuelta:{},esc:{},hombro:!!s.hombro,t0:s.t0,...Object.fromEntries(['tu','tp','parado'].filter(k=>Number.isFinite(s[k])).map(k=>[k,s[k]])),pag:0,desc:null,cardio:s.cardio||null,pausa:true}}
  return{hist,kg:n.kg,ses}}
-if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,ocupado,pestana,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,siguienteBloque,trasBloque,esperaAvance,descansoDe,descansoTras,kilos,mejoras,recordKilos,hito,leeCopia};
+// Un gesto con el dedo sobre el pie: 1, al bloque siguiente (hacia arriba); -1, al anterior; 0, no es un gesto vertical claro
+const gesto=(dx,dy)=>Math.abs(dy)<40||Math.abs(dy)<1.5*Math.abs(dx)?0:dy<0?1:-1;
+if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,ocupado,pestana,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,siguienteBloque,trasBloque,esperaAvance,descansoDe,descansoTras,kilos,mejoras,recordKilos,hito,leeCopia,gesto};

@@ -29,8 +29,10 @@ h1,h2,.n{font-family:BC,Impact,sans-serif;font-weight:700;margin:0;line-height:1
 .pes b{display:block;font:700 20px/1 BC,Impact,sans-serif}.pes small{display:block;font:600 13.5px/1 B,system-ui;margin-top:2px}.pes small:empty{display:none}
 .pes i{display:none;order:1;width:20px;height:20px;border-radius:50%;background:var(--hot);color:#17181c;font:600 13px/20px B,system-ui;text-align:center}.pes .ok i{display:block}
 .pes u{position:absolute;left:0;bottom:0;height:4px;background:var(--hot);transition:width .5s cubic-bezier(.2,.8,.2,1)}.pes .cu{background:#fff;color:var(--deep)}.pes .ok u{display:none}
-.rail{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline:0}.rail::-webkit-scrollbar{display:none}
-.pg1{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;background:var(--bg)}
+/* sin rebote ni recarga de la pantalla al tirar hacia abajo: el gesto vertical es para cambiar de bloque */
+html:has(.en){overscroll-behavior:none}
+.rail{display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0}.rail::-webkit-scrollbar{display:none}
+.pg1{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:clip;background:var(--bg)}
 .ej{flex:1 1 0;display:flex;flex-direction:column;min-height:0}
 .es{position:relative;flex:1 1 0;min-height:0;color:#fff;overflow:hidden;cursor:pointer;background:radial-gradient(120% 90% at 70% 100%,color-mix(in srgb,var(--c) 78%,#fff),var(--c) 60%,var(--deep))}
 .es canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -59,9 +61,9 @@ h1,h2,.n{font-family:BC,Impact,sans-serif;font-weight:700;margin:0;line-height:1
 .pr{position:relative;padding:0;border-radius:0;color:#fff;text-align:left;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(120% 80% at 50% 60%,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 60%,var(--deep))}.pr:active{transform:none}
 .pr .fg{flex:1 1 0;min-height:0;display:block;position:relative}.pr canvas{position:absolute;inset:6px 0 0;width:100%;height:calc(100% - 6px)}.pr .t{padding:4px 10px 10px;display:block;min-height:88px}.pr .t b{display:block;font:700 19px/1.05 BC,Impact;margin-bottom:3px}.pr .t span{font:500 13.5px/1.25 B,system-ui;display:block}
 .pr>i{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:600 19px/1 B;color:#0000;background:#0002}.pr.on>i{background:var(--hot);color:#17181c;border-color:var(--hot)}.pr.on .fg{opacity:.55}
-/* pie */
-.dk{background:var(--bg);display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px;align-items:center;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:1}
-.dk .fl{font-size:30px;padding:0 0 4px;height:54px;border:2px solid var(--line);border-radius:14px;line-height:1}.fl:disabled{opacity:.25}
+/* pie: de alto fijo. Si creciera con el texto, el carril cambiaría de alto en mitad del gesto y se saltaría un bloque */
+.dk{background:var(--bg);display:grid;grid-template:54px/48px minmax(0,1fr) 48px;gap:6px;align-items:center;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:1}
+.dk .fl{display:grid;place-items:center;padding:0;height:54px;border:2px solid var(--line);border-radius:14px}.dk .fl:last-child svg{rotate:180deg}.fl:disabled{opacity:.25}
 .dk .go{font-size:18px;padding:0 6px;line-height:1.1;border-radius:14px}.es1{text-align:center;font-size:16px;line-height:1.2}.es1 small{display:block;font-size:13.5px;color:var(--soft);margin-top:2px}
 .ds{position:relative;height:54px;overflow:hidden;display:flex;align-items:center;gap:10px;text-align:left;background:var(--ink);color:var(--bg);border-radius:14px;padding:0 12px;isolation:isolate}.ds .n{font-size:38px;font-variant-numeric:tabular-nums;min-width:66px;flex:none}.ds span{font-size:14px;line-height:1.15}.ds u{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--ink) 72%,var(--bg));z-index:-1;width:0}.ds.ya{background:var(--hot);color:#17181c}.ds.ya u{background:#e8bb00}
 /* descanso: la cuenta atrás ocupa la página */
@@ -114,3 +116,6 @@ textarea{width:100%;height:90px;font:16px monospace;border:2px solid var(--line)
  .hi .hoy{animation:sale .45s 1.2s both cubic-bezier(.3,1.6,.5,1)}@keyframes sale{from{transform:scale(.3);opacity:0}}}
 /* borrar la serie que se corrige */.bo{min-height:44px;margin:-13px 0;padding:0;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 @media(max-height:620px){.pf>.s{display:none}.fn{padding:6px 0 8px}.lo{margin-top:6px}.en .top{padding-bottom:3px}.pes{padding-top:0}.pes button{height:44px}.tx1 h2{font-size:18px}}
+@media(max-width:350px){.dk{column-gap:4px}.es1{font-size:14px;line-height:1.1}.es1 small{font-size:12px;margin-top:1px}}
+/* móvil tumbado: la pantalla (520 px como mínimo) no cabe y se desplaza entera; se cambia de bloque con las pestañas y las flechas */
+@media(max-height:519px){.rail{overflow-y:hidden;overscroll-behavior:auto}}
