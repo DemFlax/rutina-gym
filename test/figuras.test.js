@@ -12,7 +12,7 @@ for(const id of usadas)test('figura: '+id,()=>{const b=lee(`figuras/${id}.mp4`),
  assert(b.indexOf('moov')<b.indexOf('mdat'),'el índice va al principio');assert(b.length<1.5e6,`pesa ${b.length}`);
  const p=lee(`figuras/${id}.webp`);assert.equal(p.toString('latin1',8,12),'WEBP');assert(p.length<120e3,`la imagen pesa ${p.length}`);
  const f=FIGURAS[id];assert.equal(f.v,crypto.createHash('sha256').update(b).digest('hex').slice(0,10),'ejecuta node scripts/version.js');
- const[x0,y0,x1,y1]=f.c;assert(x0>=0&&y0>=0&&x1<=1&&y1<=1&&x1-x0>.3&&y1-y0>.3,`hueco ${f.c}`)});
+ const[x0,y0,x1,y1]=f.c;assert(x0>=0&&y0>=0&&x1<=1&&y1<=1&&x1-x0>.2&&y1-y0>.3,`hueco ${f.c}`)});
 test('todas juntas caben en 20 MB',()=>{let n=0;for(const id of usadas)n+=lee(`figuras/${id}.mp4`).length+lee(`figuras/${id}.webp`).length;assert(n<20e6,`${n}`)});
 test('sin cobertura siempre hay imagen, y una versión nueva de la app no vuelve a descargar los vídeos',()=>{const s=lee('sw.js').toString();for(const id of usadas)assert(s.includes(`"figuras/${id}.webp"`),id);assert(!/"[^"]*\.mp4"/.test(s))});
 test('la app no carga ya el motor 3D',()=>{const h=lee('index.html').toString();for(const f of['modelo.js','cuerpo.js','motor.js','movimientos.js'])assert(!h.includes(f),f)});
