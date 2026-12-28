@@ -1,4 +1,4 @@
-// Construye modelo.js: cuerpo con huesos y músculos + pantalón + zapatillas, simplificado y comprimido.
+// Construye modelo.js: cuerpo con huesos y músculos + zapatillas, simplificado y comprimido.
 // La app no lo necesita para funcionar. Para rehacerlo, copia modelo.mjs y lee.js a una carpeta aparte y, en ella:
 //   npm i meshoptimizer@1.3.0 ecorche-body@0.3.2
 //   node modelo.mjs <app>/modelo.js node_modules/ecorche-body/models/male_anatomy_mobile.glb
@@ -11,7 +11,7 @@ const J=[];for(let b=0;b<25;b++){const a=m.ibm.subarray(b*16,b*16+16),t=[a[12],a
 // músculos → grupos de la app
 const G={1:[225,226,227,228,229,230],2:[279,280,282,283],3:[281,284,287,288,291,292],4:[295,296,297,298,299,301],5:[304,305,307,308],6:[313,315,319,320,321,322,331,332,334,336,337,338,339,342,343,344],7:[216,222,293,294],8:[204,205,207,208],9:[203,206],10:[163,166,169,170],11:[252,253,256,257,238,245],12:[405,406,409,410,408,412],13:[426,427,428,430,431,432],14:[450,452,454,455,456,457],15:[472,473,475,476,478,479,474,477]};
 const grupo=new Uint8Array(1000);for(const g in G)G[g].forEach(i=>grupo[i]=+g);
-// materiales: 0 piel, 1 pelo (juntos, para que el borde entre los dos sea limpio), 2 pantalón, 3 zapatilla, 4 suela
+// materiales: 0 piel, 1 pelo (juntos, para que el borde entre los dos sea limpio), 3 zapatilla, 4 suela. La prenda no es malla: la pinta motor.js sobre la piel
 const out={p:[],n:[],w:[],j:[],g:[],mat:[],idx:[]};
 const mete=(P,Nn,Jn,Wn,Gg,Mt,I)=>{const b=out.p.length/3;out.p.push(...P);out.n.push(...Nn);out.j.push(...Jn);out.w.push(...Wn);out.g.push(...Gg);out.mat.push(...Mt);for(const i of I)out.idx.push(i+b)};
 const normales=(P,I)=>{const n=new Float32Array(P.length);for(let i=0;i<I.length;i+=3){const[a,b,c]=[I[i],I[i+1],I[i+2]],q=cr(sub(V(P,b),V(P,a)),sub(V(P,c),V(P,a)));for(const v of[a,b,c])for(let k=0;k<3;k++)n[v*3+k]+=q[k]}for(let i=0;i<n.length;i+=3){const q=nz([n[i],n[i+1],n[i+2]]);n[i]=q[0];n[i+1]=q[1];n[i+2]=q[2]}return n};
@@ -19,15 +19,12 @@ const vecinos=(nv,I)=>{const a=Array.from({length:nv},()=>new Set);for(let i=0;i
 const compacta=(I,...arr)=>{const map=new Map,sel=[];const J2=Array.from(I,i=>{if(!map.has(i)){map.set(i,sel.length);sel.push(i)}return map.get(i)});return[J2,sel,...arr.map(([a,s])=>{const o=new a.constructor(sel.length*s);sel.forEach((v,i)=>{for(let k=0;k<s;k++)o[i*s+k]=a[v*s+k]});return o})]};
 const simplifica=(I,P,Nn,ratio,err,peso=.35)=>{const[r]=S.simplifyWithAttributes(new Uint32Array(I),new Float32Array(P),3,new Float32Array(Nn),3,[peso,peso,peso],null,Math.floor(I.length*ratio/3)*3,err,[]);return r};
 
-// ---- cuerpo: fuera ojos, pies (van dentro de la zapatilla) y lo que tapa el pantalón
+// ---- cuerpo: fuera ojos y pies (van dentro de la zapatilla)
 const ojo=i=>{const p=V(m.pos,i);return p[1]>1.62&&p[1]<1.66&&Math.abs(p[0])>.012&&Math.abs(p[0])<.047&&p[2]>.13&&0};
-const CINT=1.035,BAJO=.7;// cintura y bajo del pantalón (m)
-const enTronco=i=>{const j=m.joi.subarray(i*4,i*4+4),w=m.wei.subarray(i*4,i*4+4);let s=0;for(let k=0;k<4;k++)if([0,1,2,6,7,16,17].includes(j[k]))s+=w[k];return s>.6};
 const mano=i=>{const j=m.joi[i*4];return j>=10&&j<=14||j>=20};
 const T=[];for(let i=0;i<m.idx.length;i+=3)T.push([m.idx[i],m.idx[i+1],m.idx[i+2]]);
 const y=i=>m.pos[i*3+1],esPie=t=>t.every(i=>y(i)<.085&&enPierna(i)),enPierna=i=>Math.abs(m.pos[i*3])<.35&&y(i)<.5;
-const tapado=t=>t.every(i=>enTronco(i)&&y(i)<CINT-.025&&y(i)>BAJO+.035);
-let cuerpo=T.filter(t=>!esPie(t)&&!tapado(t)).flat();
+let cuerpo=T.filter(t=>!esPie(t)).flat();
 const cabeza=cuerpo.filter((_,q)=>{const t=Math.floor(q/3)*3;return [0,1,2].every(k=>y(cuerpo[t+k])>1.56)}),resto=cuerpo.filter((_,q)=>{const t=Math.floor(q/3)*3;return ![0,1,2].every(k=>y(cuerpo[t+k])>1.56)});
 const manos=resto.filter((_,q)=>{const t=Math.floor(q/3)*3;return [0,1,2].every(k=>mano(resto[t+k])&&Math.hypot(m.pos[resto[t+k]*3]) > .5)}),tronco=resto.filter((_,q)=>{const t=Math.floor(q/3)*3;return ![0,1,2].every(k=>mano(resto[t+k])&&Math.hypot(m.pos[resto[t+k]*3]) > .5)});
 console.log('tris cabeza',cabeza.length/3,'manos',manos.length/3,'tronco',tronco.length/3);
@@ -35,26 +32,12 @@ const pelo=i=>{const[x,h,z]=V(m.pos,i);return h>1.64+(z-.02)*(z>.02?.72:.95)&&!(
 const todos=[...simplifica(cabeza,m.pos,m.nor,.16,.02,.2),...simplifica(manos,m.pos,m.nor,.24,.02,.2),...simplifica(tronco,m.pos,m.nor,+process.env.R||.45,.02,.3)];
 {const[I,sel,P,Nn,Jn,Wn]=compacta(todos,[m.pos,3],[m.nor,3],[m.joi,4],[m.wei,4]);const Mt=sel.map(i=>pelo(i)?1:0);
  const A=vecinos(sel.length,I);let hp=Mt.slice();for(let it=0;it<5;it++)hp=hp.map((h,i)=>A[i].length?h*.4+.6*A[i].reduce((q,v)=>q+hp[v],0)/A[i].length:h);
- sel.forEach((v,i)=>{for(let k=0;k<3;k++)P[i*3+k]+=Nn[i*3+k]*.004*hp[i];const h=P[i*3+1];if(enTronco(v)&&h<CINT-.004&&h>BAJO+.006){const q=.014*Math.min(1,(CINT-.004-h)/.02,(h-BAJO-.006)/.02);for(let k=0;k<3;k++)P[i*3+k]-=Nn[i*3+k]*q}});
+ sel.forEach((v,i)=>{for(let k=0;k<3;k++)P[i*3+k]+=Nn[i*3+k]*.004*hp[i]});
+ // entrepierna lisa, como la de un maniquí: se alisa la malla cerca del centro y se rehacen sus normales
+ const liso=i=>{const h=P[i*3+1],x=Math.abs(P[i*3]);return Math.max(0,1-x/.07)*Math.max(0,Math.min(1,(h-.795)/.03,(.95-h)/.07))},L=sel.map((_,i)=>Math.min(1,1.6*liso(i)));
+ for(let it=0;it<30;it++){const Q=Float32Array.from(P);for(let i=0;i<sel.length;i++)if(L[i]&&A[i].length)for(let k=0;k<3;k++){let q=0;for(const v of A[i])q+=Q[v*3+k];P[i*3+k]+=L[i]*.6*(q/A[i].length-Q[i*3+k])}}
+ const n2=normales(P,I);for(let i=0;i<sel.length;i++)if(L[i]){const q=nz([0,1,2].map(k=>Nn[i*3+k]*(1-L[i])+n2[i*3+k]*L[i]));for(let k=0;k<3;k++)Nn[i*3+k]=q[k]}
  mete(P,Nn,Jn,Wn,sel.map(i=>grupo[m.mus[i]]||0),Mt,I);console.log('cuerpo v',sel.length,'t',I.length/3)}
-
-// ---- pantalón: la malla de cadera y muslo, alisada y separada de la piel
-{const t=T.filter(t=>t.every(i=>enTronco(i)&&y(i)<CINT&&y(i)>BAJO)).flat();const[I,sel,P0,Nn,Jn,W0]=compacta(t,[m.pos,3],[m.nor,3],[m.joi,4],[m.wei,4]);
- // solo la pieza grande (deja fuera restos)
- const A=vecinos(sel.length,I);const P=Float32Array.from(P0);
- const borde=new Set;{const e=new Map;for(let i=0;i<I.length;i+=3)for(let k=0;k<3;k++){const a=I[i+k],b=I[i+(k+1)%3],q=Math.min(a,b)+'_'+Math.max(a,b);e.set(q,(e.get(q)||0)+1)}for(const[q,n]of e)if(n===1)q.split('_').forEach(v=>borde.add(+v))}
- for(let it=0;it<60;it++){const Q=Float32Array.from(P);for(let i=0;i<sel.length;i++){if(borde.has(i)||!A[i].length)continue;for(let k=0;k<3;k++){let s=0;for(const v of A[i])s+=Q[v*3+k];P[i*3+k]=Q[i*3+k]*.4+.6*s/A[i].length}}}
- let n=normales(P,I);
- for(let i=0;i<sel.length;i++){const h=P[i*3+1],mus=Math.max(0,Math.min(1,(.86-h)/.16)),d=.013+.015*mus;for(let k=0;k<3;k++)P[i*3+k]+=n[i*3+k]*d;if(borde.has(i)){if(h<.8)P[i*3+1]=BAJO+.004*Math.sin(P[i*3]*40);else P[i*3+1]=CINT}}
- for(let it=0;it<12;it++){const Q=Float32Array.from(P);for(let i=0;i<sel.length;i++){const b=borde.has(i),v=b?A[i].filter(x=>borde.has(x)):A[i];if(!v.length)continue;for(let k=0;k<3;k++){let s=0;for(const x of v)s+=Q[x*3+k];P[i*3+k]=Q[i*3+k]*.5+.5*s/v.length}}}
- // pesos suavizados: la tela no se pliega de golpe en la ingle
- let W=sel.map((_,i)=>{const w=new Float32Array(25);for(let k=0;k<4;k++)w[Jn[i*4+k]]+=W0[i*4+k];return w});
- for(let it=0;it<14;it++)W=W.map((w,i)=>{const o=new Float32Array(25);for(let b=0;b<25;b++){let s=0;for(const v of A[i])s+=W[v][b];o[b]=w[b]*.5+.5*s/(A[i].length||1)}return o});
- const J2=[],W2=[];W.forEach(w=>{const o=[...w.keys()].sort((a,b)=>w[b]-w[a]).slice(0,4),s=o.reduce((a,b)=>a+w[b],0);o.forEach(b=>{J2.push(b);W2.push(w[b]/s)})});
- n=normales(P,I);const R=simplifica(I,P,n,.3,.012,.4);const[I3,s3,P3,N3,J3,W3]=compacta(R,[P,3],[n,3],[Float32Array.from(J2),4],[Float32Array.from(W2),4]);
- // cada punto de la tela hereda el músculo que tiene debajo, para poder marcarlo encima
- const cerca=s3.map(q=>{const o=sel[q];let g=0,md=9;for(let i=0;i<N;i++){const G2=grupo[m.mus[i]];if(!G2)continue;const d=(m.pos[i*3]-m.pos[o*3])**2+(m.pos[i*3+1]-m.pos[o*3+1])**2+(m.pos[i*3+2]-m.pos[o*3+2])**2;if(d<md){md=d;g=G2}}return md<.0009&&g!==11?g:0});
- mete(P3,N3,J3,W3,cerca,s3.map(()=>2),I3);console.log('pantalon v',s3.length,'t',I3.length/3)}
 
 // ---- zapatillas: forma propia por secciones a lo largo del pie
 for(const L of[1,-1]){const pies=[];for(let i=0;i<N;i++)if(m.pos[i*3]*L>.05&&enPierna(i)&&y(i)<.09)pies.push(V(m.pos,i));

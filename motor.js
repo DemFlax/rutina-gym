@@ -13,11 +13,14 @@ vec3 ilumina(vec3 c,float ao,float br,float borde){vec3 n=normalize(vN),v=normal
  vec3 r=c*(amb+rel+vec3(.98,.95,.90)*d*mix(.75,1.,ao));r+=br*pow(max(dot(n,h),0.),38.)*s*.5;r+=borde*pow(1.-max(dot(n,v),0.),3.2)*cielo*ao;return pow(clamp(r,0.,1.),vec3(1./2.2));}`;
  const VC=(s)=>`${COMUN}
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 aM;
-uniform mat4 uVP,uSP,uB[25];uniform vec3 uLo,uTa;out vec3 vP,vN;out vec4 vM,vS;
-void main(){vec3 q=uLo+aP*uTa;mat4 m=uB[aJ.x]*aW.x+uB[aJ.y]*aW.y+uB[aJ.z]*aW.z+uB[aJ.w]*aW.w;vec4 p=m*vec4(q,1.);vP=p.xyz;vN=mat3(m)*aN;vM=aM;vS=uSP*p;gl_Position=${s?'uSP':'uVP'}*p;}`;
+uniform mat4 uVP,uSP,uB[25];uniform vec3 uLo,uTa;out vec3 vP,vN;out vec4 vM,vS;out vec3 vR;
+void main(){vec3 q=uLo+aP*uTa;vR=q;mat4 m=uB[aJ.x]*aW.x+uB[aJ.y]*aW.y+uB[aJ.z]*aW.z+uB[aJ.w]*aW.w;vec4 p=m*vec4(q,1.);vP=p.xyz;vN=mat3(m)*aN;vM=aM;vS=uSP*p;gl_Position=${s?'uSP':'uVP'}*p;}`;
  const FC=`${COMUN}${LUZ}
-uniform vec3 uCol[5],uMus;in vec4 vM;
-void main(){int k=int(vM.x*255.+.5);if(k<2)k=0;vec3 c=uCol[k];if(k==0)c=mix(c,uCol[1],smoothstep(.2,.85,vM.w)*.93);float ao=mix(.34,1.,vM.z),m=(k==0||k==2)?smoothstep(.36,.6,vM.y)*(k==2?.86:1.):0.;c=mix(c,uMus,m);o=vec4(ilumina(c,ao,k==0?.28*(1.-vM.w):.08,k==0?.16:.10),1.);}`;
+uniform vec3 uCol[5],uMus;in vec4 vM;in vec3 vR;
+// La prenda, medida sobre el cuerpo en reposo (m): positivo dentro. El amarillo es solo del músculo: donde trabaja, se ve el músculo y no la tela.
+float prenda(vec3 r){float x=abs(r.x),d=clamp((x-.022)/.13,0.,1.2),leg=mix(.835+.115*pow(d,.62),.80+.15*pow(d,.9),smoothstep(-.05,.06,r.z));return x>.24?-1.:min(.985+.1*x-r.y,r.y-leg);}
+float centro(vec3 r){return .022+.25*max(0.,r.y-.93)-abs(r.x);}
+void main(){int k=int(vM.x*255.+.5);if(k<2)k=0;vec3 c=uCol[k];if(k==0)c=mix(c,uCol[1],smoothstep(.2,.85,vM.w)*.93);float ao=mix(.34,1.,vM.z);if(k==0){float t=smoothstep(-.0015,.0015,prenda(vR));c=mix(c,uCol[2],t);c=mix(c,uMus,smoothstep(.36,.6,vM.y)*(1.-t*smoothstep(-.0015,.0015,centro(vR))));}o=vec4(ilumina(c,ao,k==0?.28*(1.-vM.w):.08,k==0?.16:.10),1.);}`;
  const VP=(s)=>`${COMUN}
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;uniform mat4 uVP,uSP,uM;uniform vec3 uE;out vec3 vP,vN;out vec4 vS;out vec2 vUV;
 void main(){vec4 p=uM*vec4(aP*uE,1.);vP=p.xyz;vN=mat3(uM)*(aN/max(uE,vec3(1e-4)));vS=uSP*p;vUV=aP.xz;gl_Position=${s?'uSP':'uVP'}*p;}`;
@@ -60,12 +63,12 @@ void main(){}`;
 
  // Atributo por vértice [material, músculo marcado, oclusión] para una lista de grupos musculares
  const musculos=lista=>{const k=lista.join();if(cuerpo.mus[k])return cuerpo.mus[k];const{ma,oc,vec,nv}=cuerpo;const difumina=(w,n)=>{while(n--){const q=w;w=q.map((x,i)=>{let s=0;for(const v of vec[i])s+=q[v];return vec[i].length?x*.4+.6*s/vec[i].length:x})}return w};
-  const w=difumina(Float32Array.from(ma,g=>[0,2].includes(g>>4)&&lista.includes(g&15)?1:0),5),pelo=cuerpo.pelo||=difumina(Float32Array.from(ma,g=>g>>4===1?1:0),6);
+  const w=difumina(Float32Array.from(ma,g=>g>>4===0&&lista.includes(g&15)?1:0),5),pelo=cuerpo.pelo||=difumina(Float32Array.from(ma,g=>g>>4===1?1:0),6);
   const d=new Uint8Array(nv*4);for(let i=0;i<nv;i++)d.set([ma[i]>>4,Math.round(w[i]*255),oc[i],Math.round(pelo[i]*255)],i*4);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return cuerpo.mus[k]=b};
 
  const m4=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
  const mira=(ojo,c)=>{const z=unit(resta(ojo,c)),x=unit(cruz([0,1,0],z)),y=cruz(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-punto(x,ojo),-punto(y,ojo),-punto(z,ojo),1]};
- const COL={piel:'#ece9e4',short:'#1b1d23',zapa:'#f4f4f2',suela:'#ffd21f',pelo:'#2a2522',musculo:'#ffc400'},BLANCO=COL;
+ const COL={piel:'#ece9e4',short:'#2b2e37',zapa:'#f4f4f2',suela:'#8f949f',pelo:'#2a2522',musculo:'#ffc400'},BLANCO=COL;
  const matriz=(p,R)=>[R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,p[0],p[1],p[2],1];
  const FOV=.38;
  // cámara: gira y sube alrededor de `c`; `dist` sale del encuadre
