@@ -6,7 +6,7 @@ let fallo=false;const guarda=()=>{try{localStorage.setItem(KEY,JSON.stringify(D)
 const es=n=>String(n).replace('.',','),mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,min1=t=>t[0].toLowerCase()+t.slice(1);
 const hoy=()=>fecha(),dia=f=>{const n=num(hoy())-num(f),[y,m,d]=f.split('-').map(Number);return n===0?'hoy':n===1?'ayer':new Date(y,m-1,d).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}).replace(',','')};
 const LADO={db2:'cada mancuerna',db1:'una mancuerna',polea:'en la polea',barra:'en total'};
-let corta=false,otro=null,tramo=null,bloqueo=null;
+let corta=false,recien=false,otro=null,tramo=null,bloqueo=null;
 const despierta=async()=>{try{bloqueo=await navigator.wakeLock?.request('screen')}catch{}},duerme=()=>{try{bloqueo?.release()}catch{}bloqueo=null};
 if(D.ses&&!D.ses.pausa)despierta();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.ses&&!D.ses.pausa)despierta()});
@@ -32,7 +32,7 @@ if(D.ses&&'lat3'in D.ses){const s=D.ses,d=s.desc,P=paginas(s),v=d&&P.find(p=>p.b
 const barra=(hechos,nuevo)=>{const c=['A','B','C'];let o='<svg class="bar" viewBox="0 0 360 230" role="img" aria-label="'+hechos.length+' de 3 sesiones esta semana"><rect x="0" y="107" width="96" height="16" fill="#8d919c"/><rect x="92" y="96" width="16" height="38" rx="4" fill="#c3c7d1"/><rect x="108" y="103" width="236" height="24" rx="5" fill="#c3c7d1"/>';
  for(let i=0;i<3;i++){const x=116+i*62,d=hechos[i],cl=d===undefined?'':c[d];o+=cl?`<g class="${nuevo&&i===hechos.length-1?'cae':''}"><rect x="${x}" y="14" width="54" height="202" rx="10" fill="var(--${cl})"/><rect x="${x+42}" y="14" width="12" height="202" rx="6" fill="#0003"/><text x="${x+24}" y="132" text-anchor="middle" font-family="BC,Impact" font-weight="700" font-size="50" fill="#fff">${cl}</text></g>`:`<rect x="${x+2}" y="16" width="50" height="198" rx="10" fill="#ffffff0d" stroke="#ffffff70" stroke-width="2.5" stroke-dasharray="7 7"/>`}
  return o+'</svg>'};
-const sem=()=>{const w=lunes(hoy());return D.hist.filter(s=>lunes(s.f)===w).slice(-3).map(s=>s.d)};
+const sem=(f=hoy())=>{const w=lunes(f);return D.hist.filter(s=>lunes(s.f)===w).slice(-3).map(s=>s.d)};
 const nSeries=n=>n===1?'1 serie':n+' series',sinDatos=s=>!Object.keys(s.log).length&&!s.cardio&&!s.car&&!Object.values(s.esc).some(L=>L.n),GESTO=['inclinado','curl','remo'];
 
 // La primera pantalla: elegir rutina. La que toca por rotación (o la que está a medias) sale destacada; un toque y empieza.
@@ -42,7 +42,7 @@ function inicio(){const S=D.ses,sug=S?S.d:toca(D.hist),h=sem(),u=D.hist.at(-1),p
  const pie=pasados<2&&!S?(pasados?'Ayer entrenaste: hoy, mejor descanso.':'Hoy ya has entrenado.'):h.length>=3?'Semana completa: 3 de 3.':h.length?`${h.length} de 3 esta semana.`:'Carga la barra: 3 sesiones por semana.';
  const pregunta=!S&&u&&u.hombro==null&&pasados>0;
  app.innerHTML=`<section class="st"><div class="top"><span>${cab}</span><button data-a="progreso">Mi progreso</button></div>
- <div class="nm"><h1>Elige tu rutina</h1><p>${pie}</p></div>${barra(h)}</section>
+ <div class="nm"><h1>Elige tu rutina</h1><p>${pie}</p></div>${barra(h,recien)}</section>
  <div class="dias">${DAYS.map((G,d)=>{const v=ultimoDia(D.hist,d),on=d===sug;return`<button class="di d${G.l} ${on?'sug':''}" data-a="elige" data-v="${d}">${figura(GESTO[d],'Día '+G.l,'tercio')}<b class="n">${G.l}</b><span class="dt">${on?`<em>${S?'A medias: seguir':'Te toca'}</em>`:''}<strong>${G.n}</strong><small>${on&&S?`Desde ${dia(fecha(new Date(S.t0)))}, ${nSeries(Object.keys(S.log).length)}`:`${corta&&!S?'25 min':v?`Última: ${dia(v)}`:G.dur}`}</small></span></button>`}).join('')}</div>
  <section class="pn">${fallo?'<p class="up">Este navegador no deja guardar tus datos.</p>':''}${pregunta?`<div class="row"><span>¿Te molestó el hombro al día siguiente?</span><div class="ch r"><button data-a="hombro" data-v="1">Sí</button><button data-a="hombro" data-v="0">No</button></div></div>`:!S&&hombroMal(D.hist)?'<p class="s">Por el hombro, el press inclinado irá a 2 series.</p>':''}
  <div class="row">${S?`<button class="ln" data-a="guarda">${sinDatos(S)?'Descartarla':'Terminarla y guardar'}</button>`:`<button class="sw" data-a="corta" aria-pressed="${corta}"><i></i><span>Solo 25 min</span></button>`}<button data-a="rutina">Ver la rutina</button></div></section>`}
@@ -111,9 +111,27 @@ function cardio(p){const s=D.ses,B=p.B,int=p.k==='int',n=int?rondasDe(s,B):0,g=i
 const tramosDe=p=>p.k==='int'?tramos(p.B,D.ses.car.n):[[p.B.max,'Ritmo cómodo',0]];
 const donde=p=>{const c=D.ses.car,T=tramosDe(p),t=((c.pausa||Date.now())-c.t0)/1000;let a=0,i=0;while(i<T.length&&a+T[i][0]<=t)a+=T[i++][0];return{T,t,a,i}};
 
-function final(){const s=D.ses,n=Object.values(s.log),k=[...new Set(n.map(l=>l.e))].filter(e=>{const b=n.find(l=>l.e===e),a=ultima(D.hist,e,b.esc)[0];return a?.kg&&b.kg>a.kg}),h2=[...sem(),s.d].slice(-3),w=h2.length,sig=DAYS[(s.d+1)%3].l,P=paginas(s),faltan=P.map((p,i)=>[p,i]).filter(([p])=>p.k!=='fin'&&hecho(p)<1);
- return`<section class="fn"><div class="nm"><h1>${faltan.length?'Tu sesión':w>=3?'Semana completa':'Disco cargado'}</h1><p>${minutos(s,Date.now())} min y ${n.length} series apuntadas. ${w>=3?'Con esta, 3 de 3 sesiones.':`Con esta, ${w} de 3 esta semana.`}</p></div>${barra(h2,!faltan.length)}</section>
- <section class="pf">${k.length?`<p><span class="up">Has subido peso</span> ${k.map(e=>EX[e].sh).join(', ')}</p>`:''}${faltan.length?`<div class="fa"><span class="s">Sin terminar</span>${faltan.map(([p,i])=>`<button data-a="pagina" data-v="${i}">${p.n}</button>`).join('')}</div>`:''}<p class="s">Próxima sesión: día ${sig}, con al menos un día sin pesas en medio.</p><button class="go day" data-a="guarda">Guardar y cerrar</button></section>`}
+// El final: el disco del día cae con los kilos movidos, y debajo lo que hoy ha mejorado y lo que falta para el hito siguiente
+const miles=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
+const disco=(l,cifra,lema)=>`<svg class="dg" viewBox="-104 -104 208 208" role="img" aria-label="${cifra} ${lema}"><defs><path id="arcA" d="M-73 0A73 73 0 0 1 73 0"/><path id="arcB" d="M-84.500 0A84.500 84.500 0 0 0 84.500 0"/></defs><circle r="102" fill="var(--deep)"/><circle r="98" fill="var(--c)"/><circle r="93" fill="none" stroke="#0003" stroke-width="2"/><circle r="63" fill="#0004"/><circle r="60" fill="#c3c7d1"/><circle r="56" fill="#17181c"/>
+ <g class="dl" fill="#fff" text-anchor="middle"><text><textPath href="#arcA" startOffset="50%">${lema}</textPath></text><text><textPath href="#arcB" startOffset="50%">DÍA ${l}</textPath></text></g><text class="n" y="1" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${cifra.length>5?40:cifra.length>3?48:62}">${cifra}</text></svg>`;
+// Magnesio que salta al caer el disco: nubes, motas y alguna chispa, a los dos lados y a ras de suelo
+const POLVO=Array.from({length:44},(_,i)=>{const nube=i<10,g=(nube?2+i*13%24:4+i*29%68)*Math.PI/180,r=nube?60+i*47%100:80+i*53%120;return{x:(i%2?1:-1)*Math.cos(g)*r,y:-Math.sin(g)*r,t:nube?34+i*11%26:3+i%4,c:nube?'nu':i%4?'':'ch'}});
+// Se celebra con todo hecho; la preparación sin marcar no cuenta en contra. La semana es la del día en que se empezó, que es con el que se guarda
+function final(){const s=D.ses,log=Object.values(s.log),P=paginas(s),falta=p=>hecho(p)<1||(p.k==='int'||p.k==='cont')&&s.cardio==='a medias',faltan=P.map((p,i)=>[p,i]).filter(([p])=>p.k!=='fin'&&falta(p)),todo=(log.length>0||!!s.cardio)&&faltan.every(([p])=>p.k==='prep'),semana=[...sem(fecha(new Date(s.t0))),s.d],h2=semana.slice(-3),w=h2.length,n=D.hist.length+1,H=hito(n),meta=Math.max(3,H.meta),desde=meta>10?H.antes:0,M=mejoras(D.hist,log),mas=recordKilos(D.hist,s),kg=kilos(log),min=minutos(s,Date.now()),l=DAYS[s.d].l;
+ const[cifra,lema]=kg?[miles(kg),'KILOS MOVIDOS']:log.length?[String(log.length),log.length===1?'SERIE HECHA':'SERIES HECHAS']:[String(min),min===1?'MINUTO':'MINUTOS'];
+ const titulo=!todo?'Tu sesión':semana.length===3?'¡Semana completa!':n===1?'¡Primera sesión!':n===H.meta?`¡${n} sesiones!`:mas?`¡Tu mejor día ${l}!`:M.length?'¡Has mejorado!':`¡Día ${l} hecho!`;
+ const logros=[...(mas?[`<li class="kg1"><b>Récord</b> +${miles(mas)} kg</li>`]:[]),...M.map(m=>m.reps?`<li><b>${EX[m.e].sh}</b> +${m.reps} ${m.reps===1?'rep':'reps'}</li>`:`<li class="kg1"><b>${EX[m.e].sh}</b> ${es(m.de)} → ${es(m.a)} kg</li>`)],tope=todo?3:2;
+ return`<section class="fn ${todo?'si':''}"><div class="nm"><h1>${titulo}</h1><p>${min} min, ${nSeries(log.length)}${s.cardio?`, cardio: ${s.cardio}`:''}</p></div>
+ <div class="dw">${todo?`<div class="po" aria-hidden="true">${POLVO.map(({x,y,t,c})=>`<i class="${c}" style="--x:${x.toFixed()}px;--y:${y.toFixed()}px;--t:${t}px"></i>`).join('')}</div>`:''}${disco(l,cifra,lema)}</div>
+ ${logros.length?`<ul class="lo">${logros.slice(0,tope).join('')}${logros.length>tope?`<li>y ${logros.length-tope} más</li>`:''}</ul>`:''}</section>
+ <section class="pf">${todo?`<div class="hi"><span>Semana</span><div class="wk">${[0,1,2].map(i=>h2[i]===undefined?'<i></i>':`<i class="on d${DAYS[h2[i]].l} ${i===w-1?'hoy':''}">${DAYS[h2[i]].l}</i>`).join('')}</div></div>
+ <div class="hi"><span>Sesión ${n}</span><div class="pa" role="img" aria-label="${n===meta?'Hito alcanzado':`Próximo hito: ${meta} sesiones`}">${Array.from({length:meta-desde},(_,i)=>{const v=desde+i+1;return`<i class="${v<=n?'on':''} ${v===n?'hoy':''}">${v===meta?meta:''}</i>`}).join('')}</div></div>`:!faltan.length?'':`<div class="fa"><span class="s">Sin terminar</span>${faltan.map(([p,i])=>`<button data-a="pagina" data-v="${i}">${p.n}</button>`).join('')}</div>`}
+ <button class="go" data-a="guarda">Guardar y cerrar</button><p class="s">Próxima: día ${DAYS[(s.d+1)%3].l}, con al menos un día sin pesas en medio.</p></section>`}
+// Al llegar al final con todo hecho: la cifra sube mientras cae el disco y, una vez por sesión, suena
+const CAE=650;let celebrada=0;
+function celebra(){repinta('fin');const x=$('.fn.si .dg .n');if(!x)return;if(celebrada!==D.ses.t0){celebrada=D.ses.t0;suenaDisco(CAE/1000)}
+ if(quieto.matches)return;const m=+x.textContent.replace(/\D/g,''),t0=performance.now()+CAE,sube=t=>{if(!x.isConnected)return;const k=Math.min(1,Math.max(0,(t-t0)/900));x.textContent=miles(Math.round(m*(1-(1-k)**3)));if(k<1)requestAnimationFrame(sube)};x.textContent='0';requestAnimationFrame(sube)}
 
 // ---- pintar: la barra con una pestaña por bloque y el carril con todas las páginas; después solo cambia lo que toca
 function entreno(){avance=null;const s=D.ses,P=paginas(s);s.pag=Math.min(s.pag,P.length-1);app.className='en d'+DAYS[s.d].l;
@@ -123,7 +141,7 @@ function entreno(){avance=null;const s=D.ses,P=paginas(s);s.pag=Math.min(s.pag,P
 // Deja en el centro la pestaña del bloque en el que estás. Solo al cambiar de bloque: si no, se movería mientras la deslizas
 let centrada=-1;
 function centra(i){if(i===centrada)return;const t=$('.pes'),b=t.children[i];t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:centrada<0||quieto.matches?'instant':'smooth'});centrada=i}
-function alDeslizar(){const r=$('.rail'),i=Math.round(r.scrollTop/r.clientHeight);if(D.ses&&i!==D.ses.pag&&i>=0){const b=otro?.split('-')[0];D.ses.pag=i;otro=null;guarda();if(b)repinta(b);const p=pag();if(p.k==='fin')repinta('fin');marcas()}}
+function alDeslizar(){const r=$('.rail'),i=Math.round(r.scrollTop/r.clientHeight);if(D.ses&&i!==D.ses.pag&&i>=0){const b=otro?.split('-')[0];D.ses.pag=i;otro=null;guarda();if(b)repinta(b);const p=pag();if(p.k==='fin')celebra();marcas()}}
 const irA=(i,suave=true)=>{const r=$('.rail'),n=r.children.length;i=Math.max(0,Math.min(n-1,i));r.scrollTo({top:i*r.clientHeight,behavior:suave&&!quieto.matches?'smooth':'instant'})};
 const recoloca=()=>{const r=$('.rail');if(r){r.scrollTop=D.ses.pag*r.clientHeight;centrada=-1;centra(D.ses.pag)}};
 // Al abrir con un entreno a medias, la letra llega después de pintar y cambia el ancho de las pestañas
@@ -166,7 +184,7 @@ function tic(){const s=D.ses;if(!s||s.pausa)return;if(reposa()){cierra();return 
  for(const id in s.esc){const L=s.esc[id];if(!L.fin)continue;const l=Math.ceil((L.fin-Date.now())/1000);if(l<=0){L.fin=0;guarda();repinta(id.split('-')[0])}else{const x=$(`[data-pel="${id}"]`);if(x)x.textContent=l+' s'}}
  if(s.car&&!s.car.pausa&&!(Date.now()-s.car.visto<1e4)){s.car.visto=Date.now();guarda()}
  if(s.car){const P=paginas(s),p=P.find(q=>q.k==='int'||q.k==='cont'),{T,t,a,i}=donde(p);
-  if(i>=T.length){cierraCardio();guarda();repinta(p.b);return avanza(p.b)}
+  if(i>=T.length){cierraCardio();guarda();repinta(p.b);if(pag().k==='fin')celebra();return avanza(p.b)}
   if(i!==tramo)return repinta(p.b);const cT=$('#cT');if(cT)cT.textContent=mmss(p.k==='cont'?Math.floor(t):Math.ceil(a+T[i][0]-t));
   const r=$('#reloj');if(!r)return;if(p.k==='cont'){r.textContent=mmss(Math.floor(t));$('#ya').innerHTML=t>=p.B.ok?'<span class="up">Ya vale, hasta 20 min</span>':t>=p.B.min?'Mínimo de día malo cumplido':'Objetivo: 15–20 min'}else{r.textContent=mmss(Math.ceil(a+T[i][0]-t));$('#ya').textContent=`Quedan ${Math.ceil((T.reduce((x,y)=>x+y[0],0)-t)/60)} min`}
   $$('.tl b')[i].style.width=(t-a)/T[i][0]*100+'%'}}
@@ -174,6 +192,9 @@ setInterval(()=>{tic();sigueSolo();recarga()},250);
 // Aviso sonoro del descanso. iOS solo deja sonar tras un toque; `ambient`: se mezcla con la música en vez de cortarla.
 let audio=null;const prepara=()=>{try{if(navigator.audioSession)navigator.audioSession.type='ambient';audio||=new AudioContext;if(audio.state!=='running')audio.resume().catch(()=>{})}catch{}};
 const pita=n=>{if(audio?.state!=='running')return;for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.28;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.22)}};
+// El disco al caer (golpe metálico) y tres notas que suben; `en`: segundos hasta el golpe
+const suenaDisco=en=>{if(audio?.state!=='running')return;const T=audio.currentTime+en,nota=(f,t,dur,vol,tipo='sine')=>{const o=audio.createOscillator(),g=audio.createGain();o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur+.02)};
+ nota(70,T,.25,.6);for(const[f,v]of[[523,.16],[1187,.1],[1873,.07],[2741,.04]])nota(f,T,.5,v,'triangle');[659,831,988].forEach((f,i)=>nota(f,T+.55+i*.13,i===2?.7:.22,.28))};
 // Cierra el cardio en marcha con lo que se ha hecho de verdad
 const cierraCardio=()=>{const s=D.ses,p=paginas(s).find(q=>q.k==='int'||q.k==='cont'),{T,t}=donde(p),n=p.k==='int'?cumplidas(T,t,s.car.saltadas):Math.min(20,Math.floor(t/60));s.tu=Math.min(s.car.pausa||Date.now(),s.car.t0+T.reduce((x,y)=>x+y[0],0)*1000);s.cardio=!n?'a medias':p.k==='cont'?n+' min':n===1?'1 ronda':n+' rondas';s.car=null};
 // Un descanso que se corta porque empieza otra cosa deja su bloque en la vuelta siguiente
@@ -270,7 +291,7 @@ const act={
  vuelve(_,b){const s=D.ses,k=b.dataset.k,bl=parseInt(k);delete s.fuera[k];if(s.desc?.sig&&s.desc.b===bl)s.desc=null;const P=paginas(s),i=P.findIndex(q=>q.b===bl);s.vuelta[bl]=pendiente(s,P[i]);s.pag=i;cierra();guarda();entreno()},
  lista(){const P=paginas(D.ses);hoja('Día '+DAYS[D.ses.d].l,P.map((p,i)=>p.k==='fin'?'':`<button class="op bl ${hecho(p)>=1?'ok':''} ${i===D.ses.pag?'cu':''}" data-a="ir" data-v="${i}"><i>${hecho(p)>=1?'✓':''}</i><span><b>${p.n}</b>${p.vueltas?p.ej.map(e=>`<span>${EX[e.x.e].n}</span>`).join(''):''}</span><em>${p.vueltas?`${p.vueltas.flat().filter(q=>D.ses.log[q.id]).length}/${p.vueltas.flat().length}`:''}</em></button>`).join('')+Object.keys(D.ses.fuera).map(k=>{const[b,i]=k.split('-'),x=DAYS[D.ses.d].b[b].x[i],e=x.alt?.[D.ses.cambio[k]]?.e||x.e;return`<button class="op" data-a="vuelve" data-k="${k}">Parado hoy: ${EX[e].n}<br><b>Volver a hacerlo</b></button>`}).join('')+`<button class="op" data-a="ir" data-v="${P.length-1}"><b>Terminar la sesión</b></button><button class="op" data-a="sal">Salir al inicio sin perder nada</button>`,1)},
  ir(v){cierra();irA(v,false)},sal(){cierra();if(sinDatos(D.ses)&&!D.ses.prep.length){D.ses=null;duerme();guarda();return pinta()}const c=D.ses.car;if(c&&!c.pausa)c.pausa=Date.now();D.ses.pausa=true;D.ses.tp=Date.now();duerme();guarda();pinta()},
- guarda(){const s=D.ses;for(const p of paginas(s))for(const q of p.vueltas?.flat()||[])if(q.k==='lad')cortaEscalera(q);const log=Object.values(s.log);if(s.car)cierraCardio();if(log.length||s.cardio)D.hist.push({f:fecha(new Date(s.t0)),d:s.d,min:minutos(s,Date.now()),corta:s.corta,cardio:s.cardio||null,hombro:null,log});D.ses=null;corta=false;duerme();guarda();pinta()},
+ guarda(){const s=D.ses;for(const p of paginas(s))for(const q of p.vueltas?.flat()||[])if(q.k==='lad')cortaEscalera(q);const log=Object.values(s.log);if(s.car)cierraCardio();if(log.length||s.cardio)D.hist.push({f:fecha(new Date(s.t0)),d:s.d,min:minutos(s,Date.now()),corta:s.corta,cardio:s.cardio||null,hombro:null,log});recien=log.length>0||!!s.cardio;D.ses=null;corta=false;duerme();guarda();pinta();recien=false},
  rutina(v){rutina(v||0)},
  progreso(){const w=new Map;D.hist.forEach(s=>{const k=lunes(s.f);w.set(k,[...(w.get(k)||[]),s.d])});const E=Object.keys(EX).map(e=>{const l=D.hist.flatMap(s=>s.log).filter(x=>x.e===e&&x.kg);return l.length&&[e,l[0].kg,l.at(-1).kg]}).filter(Boolean);
   hoja('Mi progreso',`${D.hist.length?`<p>${D.hist.length===1?'1 sesión guardada':D.hist.length+' sesiones guardadas'}.</p>`:'<p>Aquí verás tus semanas y cuánto has subido en cada ejercicio, desde la primera sesión.</p>'}${[...w].reverse().map(([k,d])=>`<div class="row"><span>Semana del ${new Date(k*DIA).toLocaleDateString('es-ES',{day:'numeric',month:'short',timeZone:'UTC'})}</span><div class="wk">${[0,1,2].map(i=>d[i]===undefined?'<i></i>':`<i class="on d${DAYS[d[i]].l}">${DAYS[d[i]].l}</i>`).join('')}</div></div>`).join('')}
