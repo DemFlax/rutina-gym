@@ -31,7 +31,7 @@ const barra=(hechos,nuevo)=>{const c=['A','B','C'];let o='<svg class="bar" viewB
  for(let i=0;i<3;i++){const x=116+i*62,d=hechos[i],cl=d===undefined?'':c[d];o+=cl?`<g class="${nuevo&&i===hechos.length-1?'cae':''}"><rect x="${x}" y="14" width="54" height="202" rx="10" fill="var(--${cl})"/><rect x="${x+42}" y="14" width="12" height="202" rx="6" fill="#0003"/><text x="${x+24}" y="132" text-anchor="middle" font-family="BC,Impact" font-weight="700" font-size="50" fill="#fff">${cl}</text></g>`:`<rect x="${x+2}" y="16" width="50" height="198" rx="10" fill="#ffffff0d" stroke="#ffffff70" stroke-width="2.5" stroke-dasharray="7 7"/>`}
  return o+'</svg>'};
 const sem=()=>{const w=semana(hoy());return D.hist.filter(s=>semana(s.f)===w).slice(-3).map(s=>s.d)};
-const nSeries=n=>n===1?'1 serie':n+' series',sinDatos=s=>!Object.keys(s.log).length&&!s.cardio&&!s.car,GESTO=['inclinado','curl','remo'];
+const nSeries=n=>n===1?'1 serie':n+' series',sinDatos=s=>!Object.keys(s.log).length&&!s.cardio&&!s.car&&!Object.values(s.esc).some(L=>L.n),GESTO=['inclinado','curl','remo'];
 
 // La primera pantalla: elegir rutina. La que toca por rotación (o la que está a medias) sale destacada; un toque y empieza.
 function inicio(){const f=F(),S=D.ses,sug=S?S.d:toca(D.hist),h=sem(),u=D.hist.at(-1),pasados=u?num(hoy())-num(u.f):9,falta=num(INICIO)-num(hoy());
@@ -41,9 +41,9 @@ function inicio(){const f=F(),S=D.ses,sug=S?S.d:toca(D.hist),h=sem(),u=D.hist.at
  const pregunta=!S&&u&&u.hombro==null&&pasados>0;
  app.innerHTML=`<section class="st"><div class="top"><span>${cab}</span><button data-a="progreso">Mi progreso</button></div>
  <div class="nm"><h1>Elige tu rutina</h1><p>${pie}</p></div>${barra(h)}</section>
- <div class="dias">${DAYS.map((G,d)=>{const v=ultimoDia(D.hist,d),on=d===sug;return`<button class="di d${G.l} ${on?'sug':''}" data-a="elige" data-v="${d}" aria-label="Día ${G.l}: ${G.n}">${figura(GESTO[d],'Día '+G.l,'tercio')}<b class="n">${G.l}</b><span class="dt">${on?`<em>${S?'A medias: seguir':'Te toca'}</em>`:''}<strong>${G.n}</strong><small>${on&&S?`Desde ${dia(fecha(new Date(S.t0)))}, ${nSeries(Object.keys(S.log).length)}`:`${corta&&!S?'25 min':v?`Última: ${dia(v)}`:G.dur}`}</small></span></button>`}).join('')}</div>
+ <div class="dias">${DAYS.map((G,d)=>{const v=ultimoDia(D.hist,d),on=d===sug;return`<button class="di d${G.l} ${on?'sug':''}" data-a="elige" data-v="${d}">${figura(GESTO[d],'Día '+G.l,'tercio')}<b class="n">${G.l}</b><span class="dt">${on?`<em>${S?'A medias: seguir':'Te toca'}</em>`:''}<strong>${G.n}</strong><small>${on&&S?`Desde ${dia(fecha(new Date(S.t0)))}, ${nSeries(Object.keys(S.log).length)}`:`${corta&&!S?'25 min':v?`Última: ${dia(v)}`:G.dur}`}</small></span></button>`}).join('')}</div>
  <section class="pn">${fallo?'<p class="up">Este navegador no deja guardar tus datos.</p>':''}${pregunta?`<div class="row"><span>¿Te molestó el hombro al día siguiente?</span><div class="ch r"><button data-a="hombro" data-v="1">Sí</button><button data-a="hombro" data-v="0">No</button></div></div>`:''}
- <div class="row">${S?'<button class="ln" data-a="guarda">Terminarla y guardar</button>':`<button class="sw" data-a="corta" aria-pressed="${corta}"><i></i><span>Solo 25 min</span></button>`}<button data-a="rutina">Ver la rutina</button></div></section>`}
+ <div class="row">${S?`<button class="ln" data-a="guarda">${sinDatos(S)?'Descartarla':'Terminarla y guardar'}</button>`:`<button class="sw" data-a="corta" aria-pressed="${corta}"><i></i><span>Solo 25 min</span></button>`}<button data-a="rutina">Ver la rutina</button></div></section>`}
 
 // ---- piezas de la pantalla de entreno
 const dosis=x=>x.r?`${x.r[0]===x.r[1]?x.r[0]:x.r.join('–')}${x.u?' '+x.u:' reps'}${x.lado?' por lado':''}`:'1 escalera';
@@ -76,8 +76,8 @@ const cabecera=p=>{const v=p.vueltas&&p.k==='set'?`Vuelta ${vuelta(p)+1} de ${p.
 const enDescanso=p=>{const d=D.ses.desc;return!!d&&d.b===p.b&&!d.ver};
 const sigue=p=>{const g=p.vueltas[D.ses.desc.v];return p.k==='lad'?min1(EX[g[0].x.e].sh):p.ej.length>1&&g.length>1?`vuelta ${D.ses.desc.v+1}`:`serie ${g[0].s+1}`};
 const cuanto=d=>`${d.lo<d.hi?d.lo+'–':''}${d.hi} s`;
-function descanso(p){const s=D.ses,d=s.desc,conRir=p.B.k==='ss'||p.B.k==='arm',H=(p.vueltas[d.v-1]||[]).filter(q=>s.log[q.id]);
- return`<header class="hb"><h3>${p.n}</h3><span>${p.k==='set'?(p.ej.length>1?'Vuelta ':'Serie ')+d.v+' de '+p.vueltas.length+' hecha':''}</span></header><section class="de"><div class="rl"><span>Descanso de ${cuanto(d)}</span><b class="n cT" role="timer"></b><span class="cX"></span><div class="lin"><u class="cB"></u>${d.lo<d.hi?`<i style="left:${100*d.lo/d.hi}%"></i>`:''}</div></div>
+function descanso(p){const s=D.ses,d=s.desc,conRir=p.B.k==='ss'||p.B.k==='arm',h=d.h??d.v-1,H=(p.vueltas[h]||[]).filter(q=>s.log[q.id]);
+ return`<header class="hb"><h3>${p.n}</h3><span>${p.k==='set'?(p.ej.length>1?'Vuelta ':'Serie ')+(h+1)+' de '+p.vueltas.length+' hecha':''}</span></header><section class="de"><div class="rl"><span>Descanso de ${cuanto(d)}</span><b class="n cT" role="timer"></b><span class="cX"></span><div class="lin"><u class="cB"></u>${d.lo<d.hi?`<i style="left:${100*d.lo/d.hi}%"></i>`:''}</div></div>
  <div class="dn">${H.map(q=>{const l=s.log[q.id];return`<div class="dr"><div class="row"><span><b>${EX[l.e].sh}</b> ${l.reps} ${q.x.u||'reps'}${l.kg?` × ${es(l.kg)} kg`:''}</span><button data-a="corrige" data-i="${q.id}">Corregir</button></div>${conRir?`<div class="rr"><span class="s">¿Cuántas más te salían?</span>${botonesRir(q.id,l)}</div>`:''}</div>`}).join('')}</div></section>`}
 // Lo que pone en marcha el descanso, dicho antes de tocar nada
 function guia(p){const v=p.vueltas[vuelta(p)],a=activo(p);if(!a)return'<span class="es1">Vuelta hecha</span>';const s=D.ses,x=EX[a.x.e].sh.toLowerCase(),faltan=v.filter(q=>!s.log[q.id]),abre=p.desc&&abreDescanso(p.vueltas,a.id,Object.assign(Object.fromEntries(v.map(q=>[q.id,1])),s.log)),t=abre&&cuanto(p.desc);
@@ -111,7 +111,7 @@ function entreno(){const s=D.ses,P=paginas(s);s.pag=Math.min(s.pag,P.length-1);a
  <div class="rail" tabindex="-1">${P.map(p=>`<section class="pg1 k-${p.k}" data-b="${p.b}">${pagina(p)}</section>`).join('')}</div><footer class="dk"></footer>`;
  const r=$('.rail');r.scrollLeft=s.pag*r.clientWidth;r.addEventListener('scroll',alDeslizar,{passive:true});marcas()}
 let ultimaPag=-1;
-function alDeslizar(){const r=$('.rail'),i=Math.round(r.scrollLeft/r.clientWidth);if(D.ses&&i!==D.ses.pag&&i>=0){D.ses.pag=i;otro=null;guarda();const p=pag();if(p.k==='fin')repinta('fin');marcas()}}
+function alDeslizar(){const r=$('.rail'),i=Math.round(r.scrollLeft/r.clientWidth);if(D.ses&&i!==D.ses.pag&&i>=0){const b=otro?.split('-')[0];D.ses.pag=i;otro=null;guarda();if(b)repinta(b);const p=pag();if(p.k==='fin')repinta('fin');marcas()}}
 const irA=(i,suave=true)=>{const r=$('.rail'),n=r.children.length;i=Math.max(0,Math.min(n-1,i));r.scrollTo({left:i*r.clientWidth,behavior:suave&&!quieto.matches?'smooth':'instant'})};
 addEventListener('resize',()=>{const r=$('.rail');if(r)r.scrollLeft=D.ses.pag*r.clientWidth});
 // Repinta una página entera, o solo los mandos si los ejercicios son los mismos (así la figura no parpadea)
@@ -130,13 +130,18 @@ function marcas(){const s=D.ses,P=paginas(s),i=Math.min(s.pag,P.length-1),p=P[i]
  else if(p.vueltas)m=guia(p);
  else m=`<span class="es1">${s.car?'Puedes deslizar: el tiempo sigue':'Pulsa Empezar cuando estés en la máquina'}</span>`;
  $('.dk').innerHTML=`<button class="fl" data-a="pagina" data-v="${i-1}" ${i?'':'disabled'} aria-label="Bloque anterior">‹</button>${m}<button class="fl" data-a="pagina" data-v="${i+1}" ${sig?'':'disabled'} aria-label="Bloque siguiente">›</button>`;tic()}
-const pinta=()=>{if(!D.ses||D.ses.pausa)inicio();else entreno()};
+// Una sesión sin tocar en 3 horas se da por parada: al volver sale la elección de rutina, con ella a medias
+let versionNueva=false;const REPOSO=3*3600e3;
+const reposa=()=>{const s=D.ses;if(!s||s.pausa)return false;const u=Math.max(s.tu??s.t0,s.car?.visto||0);if(Date.now()-u<REPOSO)return false;s.pausa=true;s.tp=u;if(s.car&&!s.car.pausa)s.car.pausa=Math.max(u,s.car.t0);duerme();guarda();return true};
+const recarga=()=>{if(versionNueva&&(!D.ses||D.ses.pausa)&&$('#hoja').hidden)location.reload()};
+const pinta=()=>{if(!D.ses||D.ses.pausa){inicio();recarga()}else entreno()};
 
 // ---- relojes
-function tic(){const s=D.ses;if(!s||s.pausa)return;
- if(s.desc){const d=s.desc,l=Math.ceil((d.fin-Date.now())/1000);if(l<=0){if(l>-3)pita(2);return finDescanso()}const ya=d.lo<d.hi&&l<=d.hi-d.lo;if(ya&&!d.av){d.av=1;pita(1)}
-  $$('.cT').forEach(x=>x.textContent=mmss(l));$$('.cX').forEach(x=>x.textContent=ya?'Ya puedes seguir':'Al terminar, pasa solo a la siguiente');$$('.ds,.rl').forEach(x=>x.classList.toggle('ya',ya));$$('.cB').forEach(x=>x.style.width=100*(1-(d.fin-Date.now())/1000/d.hi)+'%')}
+function tic(){const s=D.ses;if(!s||s.pausa)return;if(reposa()){cierra();return pinta()}
+ if(s.desc){const d=s.desc,l=Math.ceil((d.fin-Date.now())/1000);const espera=d.ver&&otro&&deBloque(otro,d.b);if(l<=0){if(l>-3&&d.av!==2){d.av=2;pita(2)}if(!espera)return finDescanso()}const ya=d.lo<d.hi&&l<=d.hi-d.lo;if(ya&&!d.av){d.av=1;pita(1)}
+  $$('.cT').forEach(x=>x.textContent=mmss(Math.max(0,l)));$$('.cX').forEach(x=>x.textContent=ya?'Ya puedes seguir':'Al terminar, pasa solo a la siguiente');$$('.ds,.rl').forEach(x=>x.classList.toggle('ya',ya));$$('.cB').forEach(x=>x.style.width=100*Math.min(1,1-(d.fin-Date.now())/1000/d.hi)+'%')}
  for(const id in s.esc){const L=s.esc[id];if(!L.fin)continue;const l=Math.ceil((L.fin-Date.now())/1000);if(l<=0){L.fin=0;guarda();repinta(id.split('-')[0])}else{const x=$(`[data-pel="${id}"]`);if(x)x.textContent=l+' s'}}
+ if(s.car&&!s.car.pausa&&!(Date.now()-s.car.visto<1e4)){s.car.visto=Date.now();guarda()}
  if(s.car){const P=paginas(s),p=P.find(q=>q.k==='int'||q.k==='cont'),{T,t,a,i}=donde(p);
   if(i>=T.length){cierraCardio();guarda();return repinta(p.b)}
   if(i!==tramo)return repinta(p.b);const cT=$('#cT');if(cT)cT.textContent=mmss(p.k==='cont'?Math.floor(t):Math.ceil(a+T[i][0]-t));
@@ -147,10 +152,11 @@ setInterval(tic,250);
 let audio=null;const prepara=()=>{try{if(navigator.audioSession)navigator.audioSession.type='ambient';audio||=new AudioContext;if(audio.state!=='running')audio.resume().catch(()=>{})}catch{}};
 const pita=n=>{if(audio?.state!=='running')return;for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.28;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.22)}};
 // Cierra el cardio en marcha con lo que se ha hecho de verdad
-const cierraCardio=()=>{const s=D.ses,p=paginas(s).find(q=>q.k==='int'||q.k==='cont'),{T,t}=donde(p),n=p.k==='int'?cumplidas(T,t,s.car.saltadas):Math.min(20,Math.floor(t/60));s.tu=Math.min(Date.now(),s.car.t0+T.reduce((x,y)=>x+y[0],0)*1000);s.cardio=!n?'a medias':p.k==='cont'?n+' min':n===1?'1 ronda':n+' rondas';s.car=null};
+const cierraCardio=()=>{const s=D.ses,p=paginas(s).find(q=>q.k==='int'||q.k==='cont'),{T,t}=donde(p),n=p.k==='int'?cumplidas(T,t,s.car.saltadas):Math.min(20,Math.floor(t/60));s.tu=Math.min(s.car.pausa||Date.now(),s.car.t0+T.reduce((x,y)=>x+y[0],0)*1000);s.cardio=!n?'a medias':p.k==='cont'?n+' min':n===1?'1 ronda':n+' rondas';s.car=null};
 // Un descanso que se corta porque empieza otra cosa deja su bloque en la vuelta siguiente
 const cortaDescanso=()=>{const s=D.ses,d=s.desc;if(!d)return;s.desc=null;s.vuelta[d.b]=d.v;repinta(d.b)};
-const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b)};
+const deBloque=(id,b)=>id.split('-')[0]===String(b);
+const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b)};
 
 // ---- figuras: en cada fotograma se dibujan solo las que se ven
 let vista3d=null;const puede=(()=>{try{return Motor.arranca()}catch(e){console.error(e);return false}})();
@@ -173,8 +179,11 @@ const pideKg=(e,luego)=>{pend=luego||null;hoja('¿Cuánto peso?',`<p class="s">$
 const busca=id=>{for(const p of paginas(D.ses))for(const g of p.vueltas||[])for(const q of g)if(q.id===id)return{p,q}};
 // Apunta una serie. Si con ella se cierra la vuelta, arranca el descanso.
 const apunta=(id,r)=>{const s=D.ses,{p,q}=busca(id),e=q.x.e,nueva=!s.log[id],v=p.vueltas.findIndex(g=>g.some(y=>y.id===id));s.log[id]=nueva?{e,s:q.s??0,kg:kgDe(e),reps:r,rir:null,...(q.k==='lad'?{esc:1}:{de:q.x.s})}:{...s.log[id],reps:r};otro=null;s.tu=Date.now();if(s.desc?.b===p.b)delete s.desc.ver;
- if(nueva&&p.desc&&abreDescanso(p.vueltas,id,s.log)){cortaDescanso();s.desc={b:p.b,v:v+1,...p.desc,fin:Date.now()+p.desc.hi*1000}}
+ if(nueva&&p.desc&&abreDescanso(p.vueltas,id,s.log)){cortaDescanso();s.desc={b:p.b,h:v,v:pendiente(s,p),...p.desc,fin:Date.now()+p.desc.hi*1000}}
+ if(!nueva&&s.desc?.b!==p.b&&hecho(p)<1)s.vuelta[p.b]=pendiente(s,p);
  guarda();repinta(p.b)};
+// Una escalera a medias cuenta con los peldaños que se hicieron
+const cortaEscalera=q=>{const s=D.ses,L=s.esc[q.id];if(!L?.n||s.log[q.id])return;s.log[q.id]={e:q.x.e,s:0,kg:kgDe(q.x.e),reps:[0,3,7,12,18][L.n],rir:null,esc:1};L.fin=0};
 const conPeso=(id,r)=>{const e=busca(id).q.x.e;if(!D.ses.log[id]&&EX[e].w&&!EX[e].libre&&D.kg[e]===undefined)pideKg(e,()=>apunta(id,r));else apunta(id,r)};
 const FUENTE='<p class="s">Figura 3D. Cuerpo: MakeHuman (CC0). Mapa de músculos: <a href="https://www.z-anatomy.com" rel="noopener">Z-Anatomy</a> / BodyParts3D (CC BY-SA 4.0), a través de <a href="https://www.npmjs.com/package/ecorche-body" rel="noopener">ecorche-body</a>.</p>';
 const texto=async i=>{let t=document.getElementById('rutina')?.textContent;try{t??=await(await fetch('rutina.txt')).text()}catch{return'<p>No se ha podido leer la rutina.</p>'}
@@ -185,10 +194,10 @@ const rutina=async(i=0)=>hoja('Tu rutina',`<div class="tabs">${['Común','Día A
 const corrigiendo=e=>{const l=otro&&D.ses?.log[otro];return l&&l.e===e?l:null};
 const ponPeso=(e,k)=>{const l=corrigiendo(e);if(!l||(D.kg[e]??null)===l.kg)D.kg[e]=k;if(l)l.kg=k};
 const act={
- empieza(){cierra();if(D.ses)D.ses.pausa=false;else D.ses=nuevaSesion(toca(D.hist));despierta();guarda();pinta()},
+ empieza(){cierra();if(D.ses){const s=D.ses,n=Date.now();if(s.pausa&&s.tp)s.parado=(s.parado||0)+n-s.tp;s.tu=n;delete s.tp;s.pausa=false}else D.ses=nuevaSesion(toca(D.hist));despierta();guarda();pinta()},
  corta(){corta=!corta;inicio()},hombro(v){D.hist.at(-1).hombro=v===1;guarda();inicio()},
  elige(v){const s=D.ses;if(s?.d===v)return act.empieza();if(!s||sinDatos(s))return act.dia(v);const a=DAYS[s.d].l,n=DAYS[v].l;hoja(`El día ${a} está a medias`,`<p class="s">Empezado ${dia(fecha(new Date(s.t0)))}. Lo que apuntaste no se pierde.</p><button class="op" data-a="cambiaDia" data-v="${v}"><b>Guardar el día ${a} y empezar el ${n}</b></button><button class="op" data-a="empieza"><b>Seguir con el día ${a}</b></button>`)},
- cambiaDia(v){act.guarda();act.dia(v)},
+ cambiaDia(v){const h=D.ses.hombro;act.guarda();act.dia(v);if(h){D.ses.hombro=true;guarda();pinta()}},
  dia(v){cierra();D.ses=nuevaSesion(v);despierta();guarda();pinta()},
  pagina(v){irA(v)},
  prep(v){const s=D.ses;s.tu=Date.now();s.prep=s.prep.includes(v)?s.prep.filter(x=>x!==v):[...s.prep,v];guarda();const b=$$('.pr')[v],on=s.prep.includes(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);marcas()},
@@ -208,7 +217,7 @@ const act={
  corto(_,b){const id=b.dataset.i,L=D.ses.esc[id]||{n:0};L.fin=0;conPeso(id,[0,3,7,12,18][L.n])},
  ron(v){const s=D.ses,B=pag().B;s.rondas=Math.min(B.max,Math.max(B.min,(s.rondas??rondas(B,{n:s.n}))+v));guarda();repinta(pag().b)},
  malo(){D.ses.rondas=pag().B.min;guarda();repinta(pag().b)},
- corre(){const s=D.ses,B=pag().B;s.car={t0:Date.now(),n:s.rondas??(B.ron?rondas(B,{n:s.n}):0),pausa:0};s.cardio=null;cortaDescanso();guarda();repinta(pag().b)},
+ corre(){const s=D.ses,B=pag().B;s.tu=Date.now();s.car={t0:Date.now(),n:s.rondas??(B.ron?rondas(B,{n:s.n}):0),pausa:0};s.cardio=null;cortaDescanso();guarda();repinta(pag().b)},
  pausa(){const c=D.ses.car;if(c.pausa){c.t0+=Date.now()-c.pausa;c.pausa=0}else c.pausa=Date.now();guarda();repinta(pag().b)},
  salta(){const s=D.ses,p=pag(),c=s.car;if(p.k==='cont')return act.acabaCardio();const{T,t,i}=donde(p);if(T[i]?.[2])c.saltadas=(c.saltadas||0)+1;let a=0;for(const x of T){a+=x[0];if(a>t+.05)break}c.t0-=(a-t)*1000;guarda();tic()},
  acabaCardio(){cierraCardio();guarda();repinta(pag().b)},
@@ -218,12 +227,15 @@ const act={
   vista3d=$('.g3 canvas');vista3d.gira=0;let x0=null,g0=0;vista3d.onpointerdown=ev=>{x0=ev.clientX;g0=vista3d.gira;vista3d.setPointerCapture(ev.pointerId)};vista3d.onpointermove=ev=>{if(x0!==null)vista3d.gira=g0-(ev.clientX-x0)*.011};vista3d.onpointerup=vista3d.onpointercancel=()=>x0=null},
  cambia(v,b){const k=b.dataset.k,s=D.ses,c=s.cambio;if(c[k]===undefined)c[k]=v;else delete c[k];cierra();guarda();repinta(pag().b)},
  tarde(){const s=D.ses,b=pag().b,i=s.orden.indexOf(b),j=s.orden.findIndex((q,n)=>n>i&&DAYS[s.d].b[q].k==='ss');[s.orden[i],s.orden[j]]=[s.orden[j],s.orden[i]];cierra();cortaDescanso();guarda();entreno()},
- fuera(_,b){const s=D.ses,k=b.dataset.k,p=pag(),e=p.ej.find(q=>p.b+'-'+q.i===k);{const q=e.pasos[0],n=s.esc[q.id]?.n;if(p.k==='lad'&&n&&!s.log[q.id]){s.log[q.id]={e:e.x.e,s:0,kg:kgDe(e.x.e),reps:[0,3,7,12,18][n],rir:null,esc:1};s.esc[q.id].fin=0}}
-  s.fuera[k]=e.pasos.filter(q=>s.log[q.id]).map(q=>q.s??0);otro=null;if(s.desc?.b===p.b)s.desc=null;cierra();guarda();const P=paginas(s),q=P.find(y=>y.b===p.b);if(q){s.vuelta[p.b]=pendiente(s,q);guarda();repinta(p.b)}else entreno()},
+ fuera(_,b){const s=D.ses,k=b.dataset.k,p=pag(),e=p.ej.find(q=>p.b+'-'+q.i===k);const antes=pendiente(s,p);if(p.k==='lad')cortaEscalera(e.pasos[0]);const algo=p.vueltas[antes].some(q=>s.log[q.id]);
+  s.fuera[k]=e.pasos.filter(q=>s.log[q.id]).map(q=>q.s??0);otro=null;const q=paginas(s).find(y=>y.b===p.b),v=q?pendiente(s,q):0,queda=q&&hecho(q)<1;
+  // el descanso sigue si aún queda otra vuelta, y arranca si parar este ejercicio cierra la que estaba en marcha
+  if(s.desc?.b===p.b){if(queda&&v>0){s.desc.v=v;s.desc.h=v-1;delete s.desc.ver}else s.desc=null}else if(queda&&algo&&v>antes&&q.desc){cortaDescanso();s.desc={b:p.b,h:v-1,v,...q.desc,fin:Date.now()+q.desc.hi*1000}}
+  cierra();guarda();if(q){s.vuelta[p.b]=v;guarda();repinta(p.b)}else entreno()},
  vuelve(_,b){const s=D.ses,k=b.dataset.k,bl=parseInt(k);delete s.fuera[k];const P=paginas(s),i=P.findIndex(q=>q.b===bl);s.vuelta[bl]=pendiente(s,P[i]);s.pag=i;cierra();guarda();entreno()},
  lista(){const P=paginas(D.ses);hoja('Día '+DAYS[D.ses.d].l,P.map((p,i)=>p.k==='fin'?'':`<button class="op bl ${hecho(p)>=1?'ok':''} ${i===D.ses.pag?'cu':''}" data-a="ir" data-v="${i}"><i>${hecho(p)>=1?'✓':''}</i><span><b>${p.n}</b>${p.vueltas?p.ej.map(e=>`<span>${EX[e.x.e].n}</span>`).join(''):''}</span><em>${p.vueltas?`${p.vueltas.flat().filter(q=>D.ses.log[q.id]).length}/${p.vueltas.flat().length}`:''}</em></button>`).join('')+Object.keys(D.ses.fuera).map(k=>{const[b,i]=k.split('-'),x=DAYS[D.ses.d].b[b].x[i],e=x.alt?.[D.ses.cambio[k]]?.e||x.e;return`<button class="op" data-a="vuelve" data-k="${k}">Parado hoy: ${EX[e].n}<br><b>Volver a hacerlo</b></button>`}).join('')+`<button class="op" data-a="ir" data-v="${P.length-1}"><b>Terminar la sesión</b></button><button class="op" data-a="sal">Salir al inicio sin perder nada</button>`,1)},
- ir(v){cierra();irA(v,false)},sal(){cierra();if(sinDatos(D.ses)&&!D.ses.prep.length){D.ses=null;duerme();guarda();return pinta()}const c=D.ses.car;if(c&&!c.pausa)c.pausa=Date.now();D.ses.pausa=true;duerme();guarda();pinta()},
- guarda(){const s=D.ses,log=Object.values(s.log);if(s.car)cierraCardio();if(log.length||s.cardio)D.hist.push({f:fecha(new Date(s.t0)),d:s.d,min:minutos(s,Date.now()),corta:s.corta,cardio:s.cardio||null,hombro:null,log});D.ses=null;corta=false;duerme();guarda();pinta()},
+ ir(v){cierra();irA(v,false)},sal(){cierra();if(sinDatos(D.ses)&&!D.ses.prep.length){D.ses=null;duerme();guarda();return pinta()}const c=D.ses.car;if(c&&!c.pausa)c.pausa=Date.now();D.ses.pausa=true;D.ses.tp=Date.now();duerme();guarda();pinta()},
+ guarda(){const s=D.ses;for(const p of paginas(s))for(const q of p.vueltas?.flat()||[])if(q.k==='lad')cortaEscalera(q);const log=Object.values(s.log);if(s.car)cierraCardio();if(log.length||s.cardio)D.hist.push({f:fecha(new Date(s.t0)),d:s.d,min:minutos(s,Date.now()),corta:s.corta,cardio:s.cardio||null,hombro:null,log});D.ses=null;corta=false;duerme();guarda();pinta()},
  rutina(v){rutina(v||0)},
  progreso(){const w=new Map;D.hist.forEach(s=>{const k=semana(s.f);w.set(k,[...(w.get(k)||[]),s.d])});const E=Object.keys(EX).map(e=>{const l=D.hist.flatMap(s=>s.log).filter(x=>x.e===e&&x.kg);return l.length&&[e,l[0].kg,l.at(-1).kg]}).filter(Boolean);
   hoja('Mi progreso',`${D.hist.length?`<p>${D.hist.length===1?'1 sesión guardada':D.hist.length+' sesiones guardadas'}.</p>`:'<p>Aquí verás tus semanas y cuánto has subido en cada ejercicio, desde la primera sesión.</p>'}${[...w].reverse().map(([k,d])=>`<div class="row"><span>${k<1?'Antes de empezar':'Semana '+k}</span><div class="wk">${[0,1,2].map(i=>d[i]===undefined?'<i></i>':`<i class="on d${DAYS[d[i]].l}">${DAYS[d[i]].l}</i>`).join('')}</div></div>`).join('')}
@@ -240,7 +252,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 addEventListener('keydown',e=>{if(D.ses&&!D.ses.pausa&&$('#hoja').hidden&&/^Arrow(Left|Right)$/.test(e.key))irA(D.ses.pag+(e.key==='ArrowRight'?1:-1))});
 if('serviceWorker'in navigator&&location.hostname.endsWith('github.io')){const w=navigator.serviceWorker,habia=!!w.controller;
  // versión nueva: se busca al abrir y al volver a la app, y se carga sola si no hay un entreno en pantalla
- w.addEventListener('controllerchange',()=>{if(habia&&(!D.ses||D.ses.pausa)&&$('#hoja').hidden)location.reload()});
+ w.addEventListener('controllerchange',()=>{versionNueva=habia;recarga()});
  w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
-pinta();requestAnimationFrame(bucle);
+reposa();pinta();requestAnimationFrame(bucle);
 }

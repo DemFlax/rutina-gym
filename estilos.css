@@ -73,7 +73,7 @@ h1,h2,.n{font-family:BC,Impact,sans-serif;font-weight:700;margin:0;line-height:1
 .bl{display:flex;align-items:center;gap:12px}.bl>span{flex:1}.bl b{display:block}.bl span span{display:block;color:var(--soft);font-weight:500;font-size:15px}.bl>i{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal}.bl.ok>i{background:var(--hot);border-color:var(--hot);color:#17181c}.bl.cu{border-color:var(--c)}.bl em{font:700 22px BC,Impact;color:var(--soft)}
 .sin3d .es::after{content:"Este navegador no puede mostrar la figura en 3D";position:absolute;right:16px;bottom:16px;width:40%;font-size:14px;text-align:right}
 /* inicio: elegir rutina */
-#app.in{grid-template-rows:auto minmax(0,1fr) auto;background:#17181c;color:#fff;--line:#3a3d47;--soft:#b4b7c1}
+#app.in{grid-template-rows:auto minmax(0,1fr) auto;background:#17181c;color:#fff;--ink:#f5f5f2;--bg:#17181c;--line:#3a3d47;--soft:#b4b7c1}
 .in .st{padding-top:var(--alto)}.in h1{font-size:clamp(38px,11.5vw,52px)}.in .top{padding:0 6px 0 16px;justify-content:space-between}
 .bar{display:block;width:100%;height:clamp(64px,13vh,112px);margin:6px 0 10px}
 .dias{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px;min-height:0}
