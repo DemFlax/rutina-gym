@@ -233,7 +233,7 @@ const act={
  // tocar una serie: si está hecha, la corrige; si no, salta a ella sin esperar
  serie(_,b){const s=D.ses,{p,q}=busca(b.dataset.i);s.vuelta[p.b]=q.s;if(s.desc?.b===p.b&&!s.desc.sig&&s.desc.v<=q.s)s.desc=null;otro=s.log[q.id]?(otro===q.id?null:q.id):null;guarda();repinta(p.b)},
  saltaDescanso(){finDescanso()},
- verDescanso(){const s=D.ses,b=s.desc.b,i=paginas(s).findIndex(p=>p.b===b);delete s.desc.ver;otro=null;guarda();repinta(b);if(i!==s.pag)irA(i)},
+ verDescanso(){const s=D.ses,b=s.desc.b,i=paginas(s).findIndex(p=>p.b===b);delete s.desc.ver;otro=null;guarda();repinta(b);if(s.desc&&i!==s.pag)irA(i)},
  corrige(_,b){const s=D.ses,{p,q}=busca(b.dataset.i);s.desc.ver=1;s.vuelta[p.b]=p.vueltas.findIndex(g=>g.includes(q));otro=q.id;guarda();repinta(p.b)},
  peldano(_,b){const s=D.ses,id=b.dataset.i,e=busca(id).q.x.e,L=s.esc[id]||={n:0,fin:0};if(L.fin){L.fin=0;guarda();return repinta(pag().b)}if(D.kg[e]===undefined)return pideKg(e,()=>act.peldano(0,b));empiezaBloque(pag().b);L.n++;if(L.n>4)return apunta(id,25);L.fin=Date.now()+15e3;guarda();repinta(pag().b)},
  corto(_,b){const id=b.dataset.i,L=D.ses.esc[id]||{n:0};L.fin=0;conPeso(id,[0,3,7,12,18][L.n])},
