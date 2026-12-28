@@ -42,8 +42,8 @@ const ESCUDO='<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.400 9-8 11-4.6
 const lunesTxt=l=>new Date(l*DIA).toLocaleDateString('es-ES',{day:'numeric',month:'short',timeZone:'UTC'});
 const NOMBRE={oro:()=>'ganada',comodin:()=>'salvada con el comodín',hoy:w=>`en marcha, ${w.n} de 3`,parcial:w=>`${w.n} de 3`,blanco:()=>'sin sesiones'};
 const rueda=(w,cae)=>`<i class="wd ${w.t}${w.vuelta?' vu':''}${cae?' gana':''}" style="--n:${w.n}" role="img" aria-label="Semana del ${lunesTxt(w.l)}: ${NOMBRE[w.t](w)}${w.vuelta?', de vuelta':''}">${w.vuelta?VOLVER:w.t==='comodin'?ESCUDO:''}</i>`;
-// En la portada: las semanas seguidas (o, si se cortó la cuenta, todas las ganadas) y las cinco últimas; si hay menos, los huecos de las que vienen
-function racha({lista,seguidas},gana){const u=lista.slice(-5),ganadas=lista.filter(x=>x.t==='oro').length,n=seguidas||ganadas;return`<button class="rc" data-a="progreso"><span class="rt">${n?`<b class="n">${n}</b><span>${n===1?'semana<br>ganada':`semanas<br>${seguidas?'seguidas':'ganadas'}`}</span>`:'<span>Gana tu primera semana</span>'}</span><span class="rd">${u.map((x,i)=>rueda(x,gana&&i===u.length-1)).join('')}${'<i class="wd"></i>'.repeat(5-u.length)}</span></button>`}
+// En la portada: las semanas seguidas o, si alguna vez se cortó la cuenta, todas las ganadas (la mayor: ganar una semana nunca baja el número) y las cinco últimas; si hay menos, los huecos de las que vienen
+function racha({lista,seguidas},gana){const u=lista.slice(-5),ganadas=lista.filter(x=>x.t==='oro').length,n=Math.max(seguidas,ganadas);return`<button class="rc" data-a="progreso"><span class="rt">${n?`<b class="n">${n}</b><span>${n===1?'semana<br>ganada':`semanas<br>${seguidas>=ganadas?'seguidas':'ganadas'}`}</span>`:'<span>Gana tu primera semana</span>'}</span><span class="rd">${u.map((x,i)=>rueda(x,gana&&i===u.length-1)).join('')}${'<i class="wd"></i>'.repeat(5-u.length)}</span></button>`}
 // En «Mi progreso»: la colección, hasta veinticuatro
 function coleccion(){const{lista}=semanas(D.hist,hoy()),u=lista.slice(-24),oro=lista.filter(w=>w.t==='oro').length,hay=t=>u.some(w=>w.t===t);
  return`<div class="cl"><p><b class="n">${oro}</b> ${oro===1?'semana ganada':'semanas ganadas'}</p><div class="cw">${u.map(w=>`<span>${rueda(w)}<small>${lunesTxt(w.l)}</small></span>`).join('')}</div>${hay('comodin')?`<p class="s le">${ESCUDO}Salvada con el comodín: uno al mes.</p>`:''}${u.some(w=>w.vuelta)?`<p class="s le">${VOLVER}La semana en que volviste.</p>`:''}</div>`}
@@ -52,7 +52,7 @@ function coleccion(){const{lista}=semanas(D.hist,hoy()),u=lista.slice(-24),oro=l
 function inicio(){const S=D.ses,SG=semanas(D.hist,hoy()),sug=S?S.d:toca(D.hist),h=sem(),u=D.hist.at(-1),pasados=u?num(hoy())-num(u.f):9;
  app.className='in d'+DAYS[sug].l;
  const f=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),cab=f[0].toUpperCase()+f.slice(1);
- const pie=pasados<2&&!S?(pasados?'Ayer entrenaste: hoy, mejor descanso.':'Hoy ya has entrenado.'):h.length>=3?'Semana completa: 3 de 3.':h.length?`${h.length} de 3 esta semana.`:SG.pausa?'Vuelve hoy y te llevas el disco de vuelta.':'Carga la barra: 3 sesiones por semana.';
+ const pie=pasados<2&&!S?(pasados?'Ayer entrenaste: hoy, mejor descanso.':'Hoy ya has entrenado.'):h.length>=3?'Semana completa: 3 de 3.':h.length?`${h.length} de 3 esta semana.`:SG.pausa&&!S?'Vuelve hoy y te llevas el disco de vuelta.':'Carga la barra: 3 sesiones por semana.';
  const pregunta=!S&&u&&u.hombro==null&&pasados>0;
  app.innerHTML=`<section class="st"><div class="top"><span>${cab}</span><button data-a="progreso">Mi progreso</button></div>
  <div class="nm"><h1>Elige tu rutina</h1><p>${pie}</p></div><div class="cg">${barra(h,recien)}${racha(SG,recien&&D.hist.filter(s=>lunes(s.f)===lunes(hoy())).length===3)}</div></section>
@@ -79,7 +79,7 @@ function mandos(p,e){const s=D.ses,x=e.x,E=EX[x.e];
  if(l&&conRir&&!corrige)return cab+`<div class="rr"><span class="s">¿Cuántas más te salían?</span>${botonesRir(q.id,l)}</div>`;
  if(fijo&&!corrige)return cab+`<button class="go ${l?'ya':a?.id===q.id?'':'day'}" data-a="reps" data-i="${q.id}" data-v="${x.r[1]}">${l?'Hecho ✓':`Serie ${q.s+1} hecha`}</button>`;
  const R=[],M=x.r[1];if(x.u)for(let n=M-20;n<=M;n+=5)R.push(n);else for(let n=fijo?Math.max(1,M-4):x.r[0];n<=M;n++)R.push(n);
- const pre=l?.reps??ant?.reps,bate=n=>!l&&m&&(kgDe(x.e)||0)===m.kg&&supera(m,{kg:m.kg,reps:n},x);return cab+`<div class="ch ${a?.id===q.id||corrige?'':'luego'}">${R.map(n=>`<button data-a="reps" data-i="${q.id}" data-v="${n}" class="${n===pre?'pre':''}${bate(n)?' bate':''}">${n}</button>`).join('')}<button class="mas" data-a="otro" data-i="${q.id}" aria-label="Otro número">···</button></div>`}
+ const pre=l?.reps??ant?.reps,bate=n=>!l&&m&&(kgDe(x.e)||0)===m.kg&&supera(m,{e:x.e,kg:m.kg,reps:n},x);return cab+`<div class="ch ${a?.id===q.id||corrige?'':'luego'}">${R.map(n=>`<button data-a="reps" data-i="${q.id}" data-v="${n}" class="${n===pre?'pre':''}${bate(n)?' bate':''}">${n}</button>`).join('')}<button class="mas" data-a="otro" data-i="${q.id}" aria-label="Otro número">···</button></div>`}
 const PELD=[3,4,5,6,7];
 function mandosEscalera(p,e){const s=D.ses,q=e.pasos[0],L=s.esc[q.id]||{n:0,fin:0},l=s.log[q.id],ant=ultima(D.hist,e.x.e,1),a=activo(p)?.id===q.id;
  return`<div class="row"><div class="dz"><span class="n">1 escalera</span><span class="s">${l?`${l.reps} reps${l.reps===25?', completa':''}`:ant.length?(ant[0].reps===25?'<span class="up">Completa: subir peso</span>':'Repite el peso del último día'):'Peso para unas 12 reps'}</span></div>${peso(e.x)}</div>
@@ -220,7 +220,7 @@ const deBloque=(id,b)=>id.split('-')[0]===String(b);
 let avance=null;const avanza=b=>{if(pag().b===b)avance={b,t:Date.now()}};
 const faltaRir=p=>(p.B.k==='ss'||p.B.k==='arm')&&p.vueltas[vuelta(p)].some(q=>D.ses.log[q.id]?.rir==null);
 function sigueSolo(){if(!avance)return;const s=D.ses,p=s&&!s.pausa&&pag();if(!p||p.b!==avance.b||hecho(p)<1||otro)return avance=null;
- if(!$('#hoja').hidden||Date.now()-Math.max(avance.t,tocado)<esperaAvance(avance.t,tocado,faltaRir(p)))return;const P=paginas(s);avance=null;tocado=Date.now();irA(P.indexOf(siguienteBloque(P,p.b,hecho)))}
+ if(!$('#hoja').hidden||!oro.hidden||Date.now()-Math.max(avance.t,tocado)<esperaAvance(avance.t,tocado,faltaRir(p)))return;const P=paginas(s);avance=null;tocado=Date.now();irA(P.indexOf(siguienteBloque(P,p.b,hecho)))}
 // Al acabar el que va entre bloques se pasa al siguiente, salvo que ya estés en otro; con una hoja abierta, al cerrarla
 const finDescanso=()=>{const s=D.ses,d=s.desc;s.desc=null;tocado=Date.now();if(otro&&deBloque(otro,d.b))otro=null;s.vuelta[d.b]=d.v;guarda();repinta(d.b);
  if(!d.sig||pag().b!==d.b)return;if(!$('#hoja').hidden)return avanza(d.b);const P=paginas(s),q=trasBloque(P,d.b,hecho),i=P.indexOf(q),tarde=Date.now()-d.fin>3e3;if(!q)return;
@@ -247,12 +247,13 @@ $('#tapa').onclick=cierra;addEventListener('keydown',e=>{if(e.key==='Escape')cie
 const PESOS={db:[2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,26,28,30,32],polea:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75],barra:[10,15,20,25,30,35,40,45,50,55,60,70,80,90,100]};
 let pend=null;const lista=e=>PESOS[EX[e].w.startsWith('db')?'db':EX[e].w];
 const pideKg=(e,luego)=>{pend=luego||null;hoja('¿Cuánto peso?',`<p class="s">${EX[e].n}, ${LADO[EX[e].w]}. Lo pones una vez y se queda guardado; el ajuste fino, con − y +.</p><div class="gr">${lista(e).map(v=>`<button data-a="ponKg" data-v="${v}" data-e="${e}" class="${v===kgDe(e)?'on':''}">${v}</button>`).join('')}</div><button class="op" data-a="ponKg" data-v="0" data-e="${e}">Sin apuntar peso</button>`)};
-// Marca superada: el dorado sale del dedo, llena la pantalla y se va solo. No espera a nada ni frena lo que hay debajo; un toque lo quita
+// Marca superada (o solo «del día», si otro día ya se levantó más peso en esa serie con otras repeticiones): el dorado sale del dedo, llena la pantalla y se va solo. No espera a nada ni frena lo que hay debajo; un toque lo quita
 const oro=document.body.appendChild(Object.assign(document.createElement('div'),{id:'oro',hidden:true}));oro.setAttribute('role','status');let toque=[0,0],apaga=0;addEventListener('pointerdown',e=>toque=[e.clientX,e.clientY],true);
-oro.onclick=()=>{clearTimeout(apaga);oro.hidden=true};
-function estalla(q,l){const m=marca(D.hist,q.x,q.s??0,l.esc),kg=l.kg||0,pesa=kg>m.kg,u=q.x.u||(l.reps===1?'rep':'reps');clearTimeout(apaga);
- oro.innerHTML=`<div><b class="n">Nueva marca</b><strong class="n">${pesa?es(kg)+'<small>kg</small>':l.reps}</strong><span>${pesa?`× ${l.reps} ${u}`:kg?`${u} × ${es(kg)} kg`:u}</span><span class="an">Antes, ${conKg(m)}</span></div>`;
- oro.style.setProperty('--x',toque[0]+'px');oro.style.setProperty('--y',toque[1]+'px');oro.hidden=true;void oro.offsetWidth;oro.hidden=false;suenaMarca();apaga=setTimeout(()=>oro.hidden=true,1500)}
+// Con el dedo encima no se quita: si no, al levantarlo pulsaría lo de debajo
+const apagaEn=ms=>{clearTimeout(apaga);apaga=setTimeout(()=>oro.hidden=true,ms)};oro.onclick=()=>apagaEn(0);oro.onpointerdown=()=>clearTimeout(apaga);oro.onpointerup=oro.onpointercancel=()=>apagaEn(350);
+function estalla(q,l){const m=marca(D.hist,q.x,q.s??0,l.esc),kg=l.kg||0,pesa=kg>m.kg,u=q.x.u||(l.reps===1?'rep':'reps'),s=q.s??0,mas=D.hist.some(h=>h.log.some(y=>y.e===l.e&&y.s===s&&!!y.esc===!!l.esc&&y.kg>kg));clearTimeout(apaga);
+ oro.innerHTML=`<div><b class="n">Nueva marca${mas?` del día ${DAYS[D.ses.d].l}`:''}</b><strong class="n">${pesa?es(kg)+'<small>kg</small>':l.reps}</strong><span>${pesa?`× ${l.reps} ${u}`:kg?`${u} × ${es(kg)} kg`:u}</span><span class="an">Antes${s?`, en la ${s+1}ª serie`:''}, ${conKg(m)}${EX[l.e].libre&&!m.kg?' sin peso':''}</span></div>`;
+ oro.style.setProperty('--x',toque[0]+'px');oro.style.setProperty('--y',toque[1]+'px');oro.hidden=true;void oro.offsetWidth;oro.hidden=false;suenaMarca();apagaEn(1500)}
 const busca=id=>{for(const p of paginas(D.ses))for(const g of p.vueltas||[])for(const q of g)if(q.id===id)return{p,q}};
 // Apunta una serie. Si con ella se cierra la vuelta, arranca el descanso.
 const apunta=(id,r)=>{const s=D.ses,{p,q}=busca(id),e=q.x.e,nueva=!s.log[id],ya=!nueva&&esMarca(q,s.log[id]),v=p.vueltas.findIndex(g=>g.some(y=>y.id===id));s.log[id]=nueva?{e,s:q.s??0,kg:kgDe(e),reps:r,rir:null,...(q.k==='lad'?{esc:1}:{de:q.x.s})}:{...s.log[id],reps:r};otro=null;s.tu=Date.now();if(s.desc?.b===p.b)delete s.desc.ver;if(nueva)empiezaBloque(p.b);

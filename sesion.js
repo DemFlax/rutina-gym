@@ -59,10 +59,11 @@ function subir(l,x,brazos){if(!l.length||!x.r||x.r[0]===x.r[1])return false;cons
 const cumplidas=(T,t,saltadas=0)=>{let a=0,n=0;for(const x of T){a+=x[0];if(x[2]&&a<=t+.05)n++}return Math.max(0,n-saltadas)};
 // ---- marcas: lo mejor de cada serie, siempre dentro de las repeticiones de la rutina
 // La mejor vez de la serie `s` de un ejercicio, o null: manda el peso y, a igual peso, las repeticiones. Las que no llegan al mínimo no cuentan y las que pasan del máximo cuentan como el máximo.
-const rango=(x,esc)=>esc?[1,25]:x.r;
-function marca(hist,x,s,esc){const[lo,hi]=rango(x,esc);let m=null;for(const h of hist)for(const l of h.log)if(l.e===x.e&&l.s===s&&!!l.esc===!!esc&&l.reps>=lo){const kg=l.kg||0,reps=Math.min(l.reps,hi);if(!m||kg>m.kg||kg===m.kg&&reps>m.reps)m={kg,reps}}return m}
+// Una escalera completa va por delante de una a medias. Un peso sin apuntar es desconocido, no cero: esas series no cuentan (el step-up sí puede ir sin peso).
+const rango=(x,esc)=>esc?[1,25]:x.r,sinPeso=l=>EX[l.e].w&&!EX[l.e].libre&&!l.kg;
+function marca(hist,x,s,esc){const[lo,hi]=rango(x,esc);let m=null;for(const h of hist)for(const l of h.log)if(l.e===x.e&&l.s===s&&!!l.esc===!!esc&&l.reps>=lo&&!sinPeso(l)){const kg=l.kg||0,reps=Math.min(l.reps,hi),ent=esc?(reps===hi)-(m?.reps===hi):0;if(!m||ent>0||!ent&&(kg>m.kg||kg===m.kg&&reps>m.reps))m={kg,reps}}return m}
 // ¿La serie `l` supera la marca `m`? La primera vez no hay nada que superar y una escalera solo cuenta completa.
-function supera(m,l,x){const[lo,hi]=rango(x,l.esc),kg=l.kg||0;return!!m&&l.reps>=(l.esc?hi:lo)&&(kg>m.kg||kg===m.kg&&Math.min(l.reps,hi)>m.reps)}
+function supera(m,l,x){const[lo,hi]=rango(x,l.esc),kg=l.kg||0;return!!m&&l.e===x.e&&!sinPeso(l)&&l.reps>=(l.esc?hi:lo)&&(kg>m.kg||kg===m.kg&&Math.min(l.reps,hi)>m.reps)}
 // ---- semanas ganadas, de lunes a domingo, desde la primera con sesiones hasta la de `hoy`. Cada una: `l`, su lunes; `n`, sus sesiones (hasta 3); `vuelta`, la primera tras una pausa, y `t`:
 // oro (3 sesiones), hoy (en marcha), comodin (mala, pero salvada: una al mes y solo si hay cuenta que salvar), parcial o blanco (sin sesiones: a partir de ahí hay pausa).
 function semanas(hist,hoy){const fin=lunes(hoy),c=new Map;for(const s of hist){const l=lunes(s.f);if(l<=fin)c.set(l,(c.get(l)||0)+1)}
