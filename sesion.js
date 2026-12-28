@@ -1,11 +1,9 @@
-// Reglas de la rutina, sin pantalla: qué día toca, en qué fase está y qué pasos tiene la sesión.
-const INICIO='2027-01-04',DIA=864e5;
+// Reglas de la rutina, sin pantalla: qué día toca y qué pasos tiene la sesión.
+const DIA=864e5;
 const fecha=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const num=f=>{const[y,m,d]=f.split('-').map(Number);return Date.UTC(y,m-1,d)/DIA};
-const semana=f=>Math.floor((num(f)-num(INICIO))/7)+1;
-const enSemana=(hist,w)=>hist.filter(s=>semana(s.f)===w);
-// La Fase 2 empieza tras dos semanas seguidas con las 3 sesiones, contando desde la semana 1.
-function fase(hist,hoy){const w=semana(hoy);for(let i=1;i+2<=w;i++)if(enSemana(hist,i).length>=3&&enSemana(hist,i+1).length>=3)return{fase:2,n:w-i-1,semana:w};return{fase:1,n:0,semana:w}}
+// El lunes de la semana de una fecha, como número de día
+const lunes=f=>{const n=num(f);return n-(n+3)%7};
 const toca=hist=>hist.length?(hist.at(-1).d+1)%3:0;
 // Fecha de la última vez que se hizo un día, o null
 const ultimoDia=(hist,d)=>hist.filter(s=>s.d===d).at(-1)?.f??null;
@@ -13,16 +11,17 @@ const ultimoDia=(hist,d)=>hist.filter(s=>s.d===d).at(-1)?.f??null;
 const minutos=(s,ahora)=>Math.max(1,Math.round(((s.tu??ahora)-s.t0-(s.parado||0))/6e4));
 // ¿Apuntar la serie `id` pone en marcha el descanso? Solo si cierra su vuelta y en otra queda algo por hacer.
 const abreDescanso=(vueltas,id,log)=>{const v=vueltas.findIndex(g=>g.some(q=>q.id===id));return vueltas[v].every(q=>log[q.id])&&vueltas.some((g,i)=>i!==v&&g.some(q=>!log[q.id]))};
-const rondas=(B,f)=>Math.min(B.max,B.ron+f.n);
+// Rondas de hoy: una más que lo mejor hecho en semanas anteriores ese mismo día, entre las de partida y el tope
+const rondas=(B,hist,d,hoy)=>Math.min(B.max,Math.max(B.ron,...hist.filter(s=>s.d===d&&lunes(s.f)<lunes(hoy)).map(s=>(parseInt(s.cardio)||0)+1)));
+const esTercera=g=>g.every(q=>q.s>1);
 const hombroMal=hist=>hist.at(-1)?.hombro===true;
-function hombro3(hist,hoy){const n=num(hoy);return hist.some(s=>s.hombro===false&&n-num(s.f)>=14)&&!hist.some(s=>s.hombro===true&&n-num(s.f)<14)}
+// Con el hombro molesto no se añaden series de press: la 3ª se queda fuera esa sesión.
 function pasos(ses){const D=DAYS[ses.d],out=[];
  for(const b of ses.orden){const B=D.b[b],id=s=>b+'-'+s,p=o=>out.push({b,B,...o});
   if(ses.corta&&B.k!=='prep'&&B.k!=='ss')continue;
-  if(B.f2&&ses.fase<2)continue;
   if(B.x&&B.k!=='lad'){
    const X=B.x.map((x,i)=>{const a=ses.cambio[id(i)],alt=a===undefined?null:x.alt[a],E=alt?{...x,cue:alt.t,e:alt.e,r:alt.r||x.r,lado:alt.lado||x.lado,cambiado:1}:x;
-    const extra=!ses.hombro&&((x.f2&&ses.fase>1)||(x.hombro3&&ses.lat3))?1:0;return{...E,i,s:x.s+extra}});
+    return{...E,i,s:ses.hombro?Math.min(2,x.s):x.s}});
    // un ejercicio parado conserva solo las series ya hechas (`fuera`: sus números)
    const va=(x,s)=>{const f=ses.fuera[id(x.i)];return s<x.s&&(f===undefined||f.includes(s))};
    const G=[0,1].map(s=>X.filter(x=>va(x,s)).map(x=>({x,s})));X.forEach(x=>{if(va(x,2))G.push([{x,s:2}])});
@@ -37,7 +36,7 @@ function pasos(ses){const D=DAYS[ses.d],out=[];
  out.push({k:'fin',id:'fin'});return out}
 const rir=p=>p.k==='lad'?'último peldaño a RIR 0–1':p.B.k==='arm'&&p.ultima?'RIR 0–1':p.s===0?'RIR 3':'RIR 1–2';
 // Tramos del cardio por rondas: [segundos, nombre, fuerte]
-function tramos(B,n,f){const t=[[180,'Andando',0]];for(let i=0;i<n;i++)t.push([B.on,f.fase>1?B.fuerte:B.suave,1],[B.off,'Andando',0]);t.push([120,'Andando suave',0]);return t}
+function tramos(B,n){const t=[[180,'Andando',0]];for(let i=0;i<n;i++)t.push([B.on,B.fuerte,1],[B.off,'Andando',0]);t.push([120,'Andando suave',0]);return t}
 // Lo apuntado la última vez en un ejercicio. Las escaleras y las series normales no se comparan entre sí.
 const ultima=(hist,e,esc)=>{for(let i=hist.length-1;i>=0;i--){const l=hist[i].log.filter(x=>x.e===e&&!!x.esc===!!esc);if(l.length)return l}return[]};
 // Toca subir peso: todas las series previstas, al máximo del rango y con el RIR pedido (si no se apuntó, vale). En Brazos la última va a RIR 0–1.
@@ -57,6 +56,6 @@ function leeCopia(t){let n;try{n=JSON.parse(t)}catch{return null}
   if(!B||!Array.isArray(s.orden)||[...s.orden].sort((a,b)=>a-b).join()!==B.map((_,i)=>i).join()||!obj(s.log)||!obj(s.cambio)||!obj(s.fuera)||!Number.isFinite(s.t0)||!car(s.cardio))return null;
   const x=k=>{const[b,i]=k.split('-');return B[b]?.x?.[i]},ids=Object.keys(s.log);
   if(!ids.every(k=>x(k)&&serie(s.log[k]))||!Object.keys(s.cambio).every(k=>x(k)?.alt?.[s.cambio[k]]?.e)||!Object.keys(s.fuera).every(k=>x(k)&&Array.isArray(s.fuera[k])&&s.fuera[k].every(v=>ent(v,0,9))))return null;
-  ses={d:s.d,corta:!!s.corta,orden:s.orden,cambio:s.cambio,fuera:s.fuera,log:Object.fromEntries(ids.map(k=>[k,limpia(s.log[k])])),prep:[0,1,2,3].filter(i=>Array.isArray(s.prep)&&s.prep.includes(i)),vuelta:{},esc:{},fase:s.fase===2?2:1,n:ent(s.n,0,999)?s.n:0,hombro:!!s.hombro,lat3:!!s.lat3,t0:s.t0,...Object.fromEntries(['tu','tp','parado'].filter(k=>Number.isFinite(s[k])).map(k=>[k,s[k]])),pag:0,desc:null,cardio:s.cardio||null,pausa:true}}
- return{hist,kg:n.kg,ses,ver2:dia(n.ver2)?n.ver2:!!n.ver2}}
-if(typeof module!=='undefined')module.exports={fecha,semana,fase,toca,rondas,hombroMal,hombro3,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,leeCopia};
+  ses={d:s.d,corta:!!s.corta,orden:s.orden,cambio:s.cambio,fuera:s.fuera,log:Object.fromEntries(ids.map(k=>[k,limpia(s.log[k])])),prep:[0,1,2,3].filter(i=>Array.isArray(s.prep)&&s.prep.includes(i)),vuelta:{},esc:{},hombro:!!s.hombro,t0:s.t0,...Object.fromEntries(['tu','tp','parado'].filter(k=>Number.isFinite(s[k])).map(k=>[k,s[k]])),pag:0,desc:null,cardio:s.cardio||null,pausa:true}}
+ return{hist,kg:n.kg,ses}}
+if(typeof module!=='undefined')module.exports={fecha,lunes,toca,rondas,esTercera,hombroMal,pasos,rir,tramos,subir,ultima,cumplidas,ultimoDia,minutos,abreDescanso,leeCopia};

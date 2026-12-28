@@ -5,11 +5,6 @@ OBJETIVO: perder grasa y ganar músculo visible, con prioridad en pecho, hombro 
 FRECUENCIA: 3 días por semana, con al menos un día sin pesas entre sesiones.
 ROTACIÓN: siempre A → B → C → A. Si falta un día, la siguiente sesión es la que tocaba; no se reinicia cada lunes.
 
-FASES
-- Fase 1 (semanas 1–2, del 4 al 17 de enero de 2027): series base y completar 3 de 3 sesiones cada semana.
-- Fase 2 (desde la semana 3): se añaden las series marcadas como FASE 2.
-- Condición: si no se completan las 3 sesiones en las semanas 1–2, se sigue en Fase 1.
-
 ESFUERZO (RIR = repeticiones que te quedan)
 - 1ª serie: RIR 3.
 - 2ª serie, y 3ª si la hay: RIR 1–2.
@@ -40,7 +35,7 @@ DÍAS SIN PESAS: 7.000–8.000 pasos o más.
 ##### DÍA A #####
 Fuerza + intervalos de resistencia
 Material: mancuernas, banco, polea y cinta
-Duración: 55–65 min. En Fase 2, unos 5 min más.
+Duración: 60–70 min.
 
 1. PREPARACIÓN (la común)
 
@@ -52,12 +47,13 @@ Levantarse rápido del banco: 2 × 5. Sin salto; subir rápido, bajar controlado
 - Remo con mancuernas y pecho apoyado: 2 × 8–12. Banco a 30–45°, agarre neutro, ambas mancuernas a la vez.
 
 4. SUPERSERIE 2
-- Press inclinado con mancuernas: 2 × 6–10. FASE 2: 3 × 6–10. Banco a 20–30°, agarre neutro, bajada controlada.
+- Press inclinado con mancuernas: 3 × 6–10. Banco a 20–30°, agarre neutro, bajada controlada.
 - Peso muerto rumano con mancuernas: 2 × 8–12. Cadera atrás, pesas pegadas a las piernas. Parar al notar los isquios, espalda neutra.
+La 3ª serie de press se hace sola al acabar la superserie, tras descansar 75–90 s.
 
 5. SUPERSERIE 3
 - Jalón al pecho en polea: 2 × 8–12. Agarre neutro, hacia el pecho alto, sin balancearse.
-- Elevaciones laterales con mancuernas: 2 × 12–18. Sin impulso, hasta la altura del hombro. Subir a 3 × 12–18 solo tras 2 semanas sin molestias de hombro.
+- Elevaciones laterales con mancuernas: 2 × 12–18. Sin impulso, hasta la altura del hombro.
 
 6. CORE
 Pallof press en polea: 2 × 10 por lado. Polea a la altura del pecho; extender y pausar sin girarse. Descanso 45–60 s.
@@ -67,8 +63,8 @@ Pallof press en polea: 2 × 10 por lado. Polea a la altura del pecho; extender y
 - Principal: 6 rondas de 1 min de trote fuerte + 1 min andando. Inclinación 1 %.
 - Final: 2 min andando suave.
 - Esfuerzo 8/10: puedes decir 2–3 palabras. Nunca a tope.
-- Semanas 1–2: en vez de trotar, andar rápido en cuesta.
-- Después: +1 ronda por semana, hasta 8. Luego, más velocidad.
+- Si hace tiempo que no corres, empieza andando rápido en cuesta.
+- Progresión: +1 ronda por semana, hasta 8. Luego, más velocidad.
 - Día malo: mínimo 3 rondas.
 
 ALTERNATIVAS
@@ -79,7 +75,7 @@ ALTERNATIVAS
 ##### DÍA B #####
 Fuerza + brazos + cuestas
 Material: polea, mancuernas, banco, plataforma baja y cinta
-Duración: 55–65 min. Sin series extra en Fase 2.
+Duración: 55–65 min.
 
 1. PREPARACIÓN (la común)
 
@@ -112,8 +108,8 @@ Suitcase carry: 2 × 25–30 m por lado. Una mancuerna, caminar erguido, sin inc
 - Final: 2 min andando suave.
 - Esfuerzo 8/10: fuerte, sin esprintar.
 - Contar los 20 s con la cinta ya rápida. No saltar a los lados en marcha.
-- Semanas 1–2: en vez de correr, andar rápido en cuesta.
-- Después: +1 ronda por semana, hasta 10. Luego, más velocidad.
+- Si hace tiempo que no corres, empieza andando rápido en cuesta.
+- Progresión: +1 ronda por semana, hasta 10. Luego, más velocidad.
 - Día malo: mínimo 4 rondas.
 
 ALTERNATIVAS
@@ -125,7 +121,7 @@ ALTERNATIVAS
 ##### DÍA C #####
 Fuerza + cardio suave
 Material: multipower, mancuernas, banco, polea y cinta o elíptica
-Duración: 55–65 min. En Fase 2, unos 10 min más.
+Duración: 65–75 min.
 
 1. PREPARACIÓN (la común)
 
@@ -138,13 +134,14 @@ Levantarse rápido del banco: 2 × 5. Sin salto; subir rápido, bajar controlado
 
 4. SUPERSERIE 2
 - Pull-through con cuerda en polea baja: 2 × 10–15. Apretar glúteos 1 s arriba, sin arquear la lumbar.
-- Press inclinado con mancuernas: 2 × 8–12. FASE 2: 3 × 8–12. Banco a 20–30°, agarre neutro, bajada controlada.
+- Press inclinado con mancuernas: 3 × 8–12. Banco a 20–30°, agarre neutro, bajada controlada.
+La 3ª serie de press se hace sola al acabar la superserie, tras descansar 75–90 s.
 
 5. SUPERSERIE 3
 - Jalón al pecho en polea: 2 × 8–12. Agarre neutro, hacia el pecho alto, sin balancearse.
-- Elevaciones laterales con mancuernas: 2 × 12–18. Sin impulso, hasta la altura del hombro. Subir a 3 × 12–18 solo tras 2 semanas sin molestias de hombro.
+- Elevaciones laterales con mancuernas: 2 × 12–18. Sin impulso, hasta la altura del hombro.
 
-6. BRAZOS (SOLO FASE 2), en superserie, descanso 45–60 s
+6. BRAZOS, en superserie, descanso 45–60 s
 - Curl martillo con mancuernas: 2 × 10–15. Codos pegados, sin balanceo.
 - Tríceps con cuerda en polea alta: 2 × 10–15. Codos fijos, extender del todo.
 
