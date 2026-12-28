@@ -10,13 +10,13 @@ App web para seguir la rutina de entrenamiento (días A, B y C) desde el móvil:
 
 Las versiones nuevas llegan solas: la app las descarga al abrirla y se recarga en cuanto están, también con un entreno abierto, pero nunca durante un descanso o el cardio. No hace falta reinstalarla, y no conviene: borrar el icono borra los datos.
 
-Entrena siempre desde el icono: Safari y la app instalada no comparten los datos. Los datos se guardan solo en el móvil. En **Mi progreso** están las sesiones con su fecha y sus series, y una copia de seguridad para pasarlos a otro.
+Entrena siempre desde el icono: Safari y la app instalada no comparten los datos. Los datos se guardan solo en el móvil, y la app le pide que no los borre si le falta espacio; decide él, y «Mi progreso» lo dice si ha aceptado. En **Mi progreso** están las sesiones con su fecha y sus series, y una copia de seguridad para pasarlos a otro.
 
 ## Archivos
 
 - `rutina.txt`: el texto original de la rutina. Es la fuente: se muestra tal cual en «Ver la rutina».
 - `datos.js`: la misma rutina en datos. `test/comprobar.js` falla si un texto o una dosis no coincide con `rutina.txt`.
-- `sesion.js`: reglas (rotación, series, rondas, cuándo subir peso), sin pantalla.
+- `sesion.js`: reglas (rotación, series, rondas, cuándo subir peso, marcas, semanas ganadas), sin pantalla.
 - `app.js`, `estilos.css`: la pantalla. Cada bloque es una página, que se pasa deslizando en vertical, y una pestaña con su nombre en la barra de arriba; los dos ejercicios de una superserie van en la misma.
 - `movimientos.js`: los 26 movimientos, como posición del cuerpo en cada instante, con su material (banco, polea, cinta) y su cámara.
 - `cuerpo.js`: esqueleto; coloca brazos y piernas para que manos y pies lleguen a donde toca. `motor.js`: dibujo en 3D (WebGL2). En la figura, el amarillo es solo del músculo que trabaja (lo comprueba un test).
@@ -33,6 +33,8 @@ Tests: `node --test`.
 - Al acabar un bloque la app pasa sola al siguiente sin hacer: al terminar el descanso o, si no lo hay (preparación, antes del cardio, al final), en un segundo. Espera tres si sigues tocando y hasta ocho si falta decir cuántas repeticiones más te salían. Si corriges una serie, se queda donde está.
 - Si el hombro molestó tras la última sesión (la app lo pregunta en la siguiente), el press inclinado se queda en 2 series ese día, por la regla «no añadir series de press».
 - Al terminar, «kilos movidos» es peso × repeticiones: con dos mancuernas cuentan las dos y en los ejercicios por lado, los dos lados. No suman los ejercicios sin peso ni los de metros. El récord se compara con el mejor de ese mismo día (A, B o C), sin contar las sesiones de 25 min; las mejoras, con la última vez que se hizo cada ejercicio.
+- La marca de cada serie es la mejor vez de esa misma serie: manda el peso y, a igual peso, las repeticiones. Solo cuentan las que están dentro de las de la rutina ese día: quedarse por debajo no vale y pasarse no suma, para no empujar al fallo. La primera vez no hay marca que superar, y una serie con el peso sin apuntar no cuenta. Si esa serie ya se hizo otro día con más peso y otras repeticiones, se celebra como marca «del día». Las escaleras solo se celebran completas.
+- Semana ganada: tres sesiones de lunes a domingo. Una semana mala al mes (el del lunes en que empieza) se salva sola con el comodín y suma en la cuenta, solo si hay cuenta que salvar. La portada enseña las semanas seguidas; si alguna vez se cortó, todas las ganadas. Tras una semana en blanco sin salvar, la primera con alguna sesión lleva el disco de vuelta. Todo se calcula con las sesiones guardadas; no se apunta nada más.
 - Hitos de sesiones: 3, 5, de 5 en 5 hasta 30 y luego de 10 en 10. Se cuentan las guardadas en el móvil.
 
 ## Créditos
