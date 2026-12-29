@@ -8,8 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 SRC,OUT,*IDS=sys.argv[1:]; os.makedirs(OUT,exist_ok=True); CICLO=('andar','cuesta','correr','carry','eliptica'); CRF=os.environ.get('CRF','21')
 def uno(i):
     F=sorted(glob.glob(f'{SRC}/{i}/[0-9]*.png')); n=len(F); u=None
-    # en los ciclos cortos se repite la vuelta hasta pasar de 6 s: el salto del bucle se nota menos veces
-    rep=max(1,-(-180//n)) if i in CICLO else 1
+    # en los ciclos cortos se repite la vuelta hasta llegar a 4 s: el salto del bucle se nota menos veces
+    rep=max(1,-(-120//n)) if i in CICLO else 1
     p=sp.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','900x1800','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','slow','-crf',CRF,'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart','-an',f'{OUT}/{i}.mp4'],stdin=sp.PIPE)
     C=[]
     for f in F:
