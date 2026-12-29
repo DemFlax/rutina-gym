@@ -18,11 +18,11 @@ Entrena siempre desde el icono: Safari y la app instalada no comparten los datos
 - `datos.js`: la misma rutina en datos. `test/comprobar.js` falla si un texto o una dosis no coincide con `rutina.txt`.
 - `sesion.js`: reglas (rotación, series, rondas, cuándo subir peso, marcas, semanas ganadas), sin pantalla.
 - `app.js`, `estilos.css`: la pantalla. Cada bloque es una página, que se pasa deslizando en vertical, y una pestaña con su nombre en la barra de arriba; los dos ejercicios de una superserie van en la misma.
-- `movimientos.js`: los 26 movimientos, como posición del cuerpo en cada instante, con su material (banco, polea, cinta) y su cámara.
-- `cuerpo.js`: esqueleto; coloca brazos y piernas para que manos y pies lleguen a donde toca. `motor.js`: dibujo en 3D (WebGL2). En la figura, el amarillo es solo del músculo que trabaja (lo comprueba un test).
-- `modelo.js`: generado por `scripts/modelo.mjs` (cuerpo, huesos y músculos). La cabecera de ese programa dice cómo rehacerlo.
+- `figuras/`: un vídeo corto en bucle por movimiento (26), ya calculado. Arriba lleva el color y abajo la transparencia, para que la misma figura valga sobre el fondo de cada día. El `.webp` es su primer cuadro: se ve mientras carga el vídeo, si falta o si el móvil pide menos movimiento. `cajas.json`: el hueco que ocupa cada figura. `lista.js`: generado.
+- `figuras.js`: reproduce y coloca las figuras, y guarda los 26 vídeos en el móvil la primera vez (unos 13 MB) para usarlos sin cobertura. Una versión nueva solo descarga los que cambian.
+- `figura3d/`: de dónde salen los vídeos. Su README explica cómo rehacer uno.
 - `scripts/una-pagina.js`: junta la app en un solo archivo HTML, para enseñarla sin publicarla.
-- `sw.js`: generado. Tras cambiar cualquier archivo, `node scripts/version.js`; si no, el móvil seguiría con la versión anterior (lo comprueba un test).
+- `sw.js`: generado; guarda todo menos los vídeos. Tras cambiar cualquier archivo, `node scripts/version.js`; si no, el móvil seguiría con la versión anterior (lo comprueba un test).
 
 Tests: `node --test`.
 
@@ -41,5 +41,6 @@ Tests: `node --test`.
 ## Créditos
 
 - Cuerpo y esqueleto: [MakeHuman](http://www.makehumancommunity.org) (CC0).
-- Mapa de músculos: [Z-Anatomy](https://www.z-anatomy.com) / BodyParts3D, © The Database Center for Life Science, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es), a través de [ecorche-body](https://www.npmjs.com/package/ecorche-body). Modificado: músculos agrupados y malla simplificada. `modelo.js` se comparte con esa misma licencia.
+- Mapa y relieve de los músculos: [Z-Anatomy](https://www.z-anatomy.com) / BodyParts3D, © The Database Center for Life Science, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es), a través de [ecorche-body](https://www.npmjs.com/package/ecorche-body). Modificado: músculos agrupados y relieve pasado al cuerpo. Los vídeos e imágenes de `figuras/` se comparten con esa misma licencia.
+- Calculado con [Blender](https://www.blender.org).
 - Letra: Barlow (OFL, `fuentes/OFL.txt`).

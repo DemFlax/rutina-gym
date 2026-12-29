@@ -1,7 +1,8 @@
 // Comprueba los movimientos fotograma a fotograma, sin pantalla: huesos que llegan, articulaciones dentro de lo humano,
 // pies y espalda que no se cuelan por el suelo, sin saltos entre fotogramas y sin que el bucle dé un tirón al repetirse.
 const {test}=require('node:test'),assert=require('node:assert'),fs=require('fs'),vm=require('vm'),R=__dirname+'/../';
-const c=vm.createContext({console,Motor:{FOV:.38}});for(const f of['modelo.js','cuerpo.js','movimientos.js','datos.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),c);
+// Son las mismas posturas con las que se calculan los vídeos de figuras/
+const c=require('../figura3d/posturas.js').carga();vm.runInContext(fs.readFileSync(R+'datos.js','utf8'),c);
 const g=n=>vm.runInContext(n,c),MOV=g('MOV'),escena=g('escena'),ciclo=g('ciclo'),H=g('H'),mv=g('mv'),largo=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const ang=(a,b,d)=>{const u=a.map((x,i)=>x-b[i]),v=d.map((x,i)=>x-b[i]);return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/Math.hypot(...u)/Math.hypot(...v))))*180/Math.PI};
 const cuadros=(id,n=90)=>Array.from({length:n},(_,i)=>escena(id,ciclo(id)*i/n).c);

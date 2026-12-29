@@ -6,5 +6,5 @@ App web estática (sin build ni dependencias) que Dan usa en el gimnasio. GitHub
 - El contenido de `rutina.txt` es cerrado: solo lo cambia Dan. `datos.js` tiene que coincidir (lo comprueba un test).
 - Tras cualquier cambio, `node scripts/version.js`.
 - Los datos de Dan viven en `localStorage` (`rutina-gym-1`): no cambies la clave ni los ids de `EX` sin convertir lo guardado.
-- Figuras: movimiento continuo, no dos posturas. Al tocar `movimientos.js` o `cuerpo.js`, mira el movimiento fotograma a fotograma: los tests detectan manos que no llegan, articulaciones imposibles, pies bajo el suelo y saltos, pero no una técnica mal hecha.
-- `modelo.js` es CC BY-SA 4.0: no quites el crédito de «Ver la rutina» ni el del README.
+- Figuras: vídeos ya calculados en `figuras/`. El movimiento se cambia en `figura3d/movimientos.js` y obliga a recalcular el vídeo (`figura3d/README.md`); después, mira el recorrido entero: los tests detectan manos que no llegan, articulaciones imposibles, pies bajo el suelo y saltos, pero no una técnica mal hecha.
+- Las figuras son CC BY-SA 4.0: no quites el crédito de «Ver la rutina» ni el del README.
