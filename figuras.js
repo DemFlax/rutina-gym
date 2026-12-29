@@ -5,8 +5,9 @@ const Figuras=(()=>{
 // ---- archivos: del guardado del móvil si están; si no, de la red, y se guardan
 const CACHE='gym-figuras',direccion=id=>`figuras/${id}.mp4?v=${FIGURAS[id].v}`;
 const almacen=async()=>{try{return await caches.open(CACHE)}catch{return null}};
-const enCurso={},pideRed=(id,c)=>enCurso[id]||=(async()=>{const r=await fetch(direccion(id),{signal:AbortSignal.timeout(6e4)});if(!r.ok)throw new Error(`${direccion(id)}: ${r.status}`);
- const b=await r.arrayBuffer();if(c)await c.put(direccion(id),new Response(b,{headers:{'content-type':'video/mp4'}})).catch(e=>console.warn(e));return b})().finally(()=>delete enCurso[id]);
+// `lleno`: el móvil no deja guardar más; no se insiste hasta que se vuelva a abrir la app
+let lleno=false;const enCurso={},pideRed=(id,c)=>enCurso[id]||=(async()=>{const r=await fetch(direccion(id),{signal:AbortSignal.timeout(6e4)});if(!r.ok)throw new Error(`${direccion(id)}: ${r.status}`);
+ const b=await r.arrayBuffer();if(c)await c.put(direccion(id),new Response(b,{headers:{'content-type':'video/mp4'}})).catch(e=>{lleno=true;console.warn(e)});return b})().finally(()=>delete enCurso[id]);
 const deTexto=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 const archivos={},archivo=id=>archivos[id]||=(async()=>{const dentro=document.getElementById('fig-'+id);let b;
  if(dentro)b=deTexto(dentro.textContent);else{const c=await almacen(),r=await c?.match(direccion(id));b=r?await r.arrayBuffer():await pideRed(id,c)}
@@ -15,8 +16,8 @@ const archivos={},archivo=id=>archivos[id]||=(async()=>{const dentro=document.ge
 async function trae(ids){for(const id of new Set(ids)){foto(id);try{await archivo(id)}catch(e){console.warn(e)}}}
 // Deja los 26 vídeos en el móvil para usarlos sin cobertura, y quita los de versiones anteriores. Si uno falla, sigue con los demás.
 let guardando=false;
-async function guardaTodas(){if(guardando)return;guardando=true;try{const c=await almacen();if(!c)return;const entera=id=>new URL(direccion(id),location.href).href,van=Object.keys(FIGURAS),hay=new Set((await c.keys()).map(q=>q.url));
-  for(const id of van)if(!hay.has(entera(id)))try{await pideRed(id,c)}catch(e){console.warn('Figura por guardar:',e)}
+async function guardaTodas(){if(guardando||lleno)return;guardando=true;try{const c=await almacen();if(!c)return;const entera=id=>new URL(direccion(id),location.href).href,van=Object.keys(FIGURAS),hay=new Set((await c.keys()).map(q=>q.url));
+  for(const id of van)if(!lleno&&!hay.has(entera(id)))try{await pideRed(id,c)}catch(e){console.warn('Figura por guardar:',e)}
   const valen=new Set(van.map(entera));for(const u of hay)if(!valen.has(u))await c.delete(u)}finally{guardando=false}}
 // ---- primer cuadro de cada una
 const fotos={},foto=id=>{if(!fotos[id]){const i=fotos[id]=new Image;i.src=document.getElementById('foto-'+id)?.textContent||`figuras/${id}.webp`}return fotos[id].naturalWidth?fotos[id]:null};
@@ -31,12 +32,14 @@ document.body.append(caja);
 const anda=q=>{if(q.v.src&&q.v.paused)q.v.play().catch(()=>{})};
 // Sin el load(), el reproductor seguiría dando cuadros del ejercicio anterior
 const vacia=q=>{q.v.pause();q.v.removeAttribute('src');q.v.load();q.listo=false;q.visto=-1;q.espera=0};
-// Con el ahorro de batería, iOS solo deja arrancar un vídeo durante un toque: el primero sirve para dar permiso a los ocho
-const toque=()=>{for(const q of lote){if(!q.suelto&&(!q.v.src||q.uso<reloj-1))q.v.load();q.suelto=true;if(q.id&&q.uso>=reloj-1)anda(q)}};
+// Con el ahorro de batería, iOS solo deja arrancar un vídeo durante un toque: el primero sirve para dar permiso a los ocho.
+// Deslizar no es un toque: no da permiso, así que no se da por usado
+const toque=()=>{const vale=navigator.userActivation?.isActive??true;for(const q of lote){if(vale&&!q.suelto){if(!q.v.src||q.uso<reloj-1)q.v.load();q.suelto=true}if(q.id&&q.uso>=reloj-1)anda(q)}};
 addEventListener('touchend',toque,{passive:true});addEventListener('click',toque);
-// Un vídeo que no se puede leer se pide otra vez; a la segunda, también se borra el guardado. Tras cuatro fallos se queda la imagen.
+// Un vídeo que no se puede leer se pide otra vez; a la segunda, si hay red, también se borra el guardado. Tras cuatro fallos seguidos
+// se queda la imagen cinco minutos. Los fallos con más de un minuto entre ellos no se suman: son cortes de iOS, no un vídeo malo.
 const fallos={};
-function falla(q,ahora){const id=q.id,n=fallos[id]=(fallos[id]||0)+1;console.warn(`Figura ${id}: ${q.v.error?.message||'no se lee'}`);archivos[id]?.then(u=>URL.revokeObjectURL(u)).catch(()=>{});delete archivos[id];if(n>1)almacen().then(c=>c?.delete(direccion(id)));vacia(q);q.espera=n<4?ahora+2000*n:Infinity}
+function falla(q,ahora){const id=q.id,f=fallos[id],n=f&&ahora-f.t<6e4?f.n+1:1;fallos[id]={n,t:ahora};console.warn(`Figura ${id}: ${q.v.error?.message||'no se lee'}`);archivos[id]?.then(u=>URL.revokeObjectURL(u)).catch(()=>{});delete archivos[id];if(n>1&&navigator.onLine)almacen().then(c=>c?.delete(direccion(id)));vacia(q);q.espera=ahora+(n<4?2000*n:3e5)}
 function pide(id){let q=lote.find(x=>x.id===id);const ahora=performance.now();
  if(!q){q=lote.filter(x=>x.uso<reloj-1).sort((a,b)=>a.uso-b.uso)[0];if(!q)return null;vacia(q);q.id=id}
  q.uso=reloj;if(q.v.error)falla(q,ahora);
